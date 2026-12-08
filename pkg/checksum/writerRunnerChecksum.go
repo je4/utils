@@ -1,68 +1,83 @@
 package checksum
 
 import (
-	"emperror.dev/errors"
+	"encoding/hex"
 	"fmt"
-	"github.com/je4/utils/v2/pkg/concurrentWriter"
 	"io"
 	"sync"
+
+	"emperror.dev/errors"
+	"github.com/je4/utils/v2/pkg/concurrentWriter"
 )
 
+// WriterRunnerChecksum implements concurrentWriter.WriterRunner to compute a cryptographic
+// checksum asynchronously over an io.Pipe byte stream.
 type WriterRunnerChecksum struct {
-	alg       DigestAlgorithm
-	digest    string
-	errors    []error
-	errorLock sync.Mutex
+	mu     sync.Mutex
+	alg    DigestAlgorithm
+	digest string
+	errors []error
 }
 
+// NewWriterRunnerChecksum creates a new WriterRunnerChecksum for the given digest algorithm.
+// Returns ErrUnknownAlgorithm if the algorithm is not registered in the package.
 func NewWriterRunnerChecksum(alg DigestAlgorithm) (*WriterRunnerChecksum, error) {
 	if !HashExists(alg) {
-		return nil, errors.Errorf("unknown hash algorithm '%s'", alg)
+		return nil, errors.Wrapf(ErrUnknownAlgorithm, "unknown hash algorithm '%s'", alg)
 	}
-	wrc := &WriterRunnerChecksum{
-		alg:       alg,
-		errorLock: sync.Mutex{},
-	}
-	return wrc, nil
+	return &WriterRunnerChecksum{
+		alg: alg,
+	}, nil
 }
 
+// setError records an error encountered during asynchronous stream processing.
 func (w *WriterRunnerChecksum) setError(err error) {
-	w.errorLock.Lock()
-	defer w.errorLock.Unlock()
+	if err == nil {
+		return
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
 	w.errors = append(w.errors, err)
 }
 
+// Do reads the entire stream from reader into the hash sink and computes the final digest.
+// It signals completion by sending true to the done channel once the stream is fully read or on error.
 func (w *WriterRunnerChecksum) Do(reader io.Reader, done chan bool) {
-	// we should end in all cases
 	defer func() {
 		done <- true
 	}()
 
 	sink, err := GetHash(w.alg)
 	if err != nil {
-		w.setError(errors.New(fmt.Sprintf("invalid hash function %s", w.alg)))
-		null := &NullWriter{}
-		io.Copy(null, reader)
+		w.setError(errors.Wrapf(err, "invalid hash function '%s'", w.alg))
+		_, _ = io.Copy(io.Discard, reader)
 		return
 	}
+
 	if _, err := io.Copy(sink, reader); err != nil {
-		w.setError(errors.Wrapf(err, "cannot create checkum %s", w.alg))
+		w.setError(errors.Wrapf(err, "cannot compute checksum '%s'", w.alg))
 		return
 	}
-	w.digest = fmt.Sprintf("%x", sink.Sum(nil))
+
+	w.mu.Lock()
+	w.digest = hex.EncodeToString(sink.Sum(nil))
+	w.mu.Unlock()
 }
 
+// GetName returns an identifier string for this runner.
 func (w *WriterRunnerChecksum) GetName() string {
 	return fmt.Sprintf("WriterRunnerChecksum_%s", w.alg)
 }
 
+// GetAlgorithm returns the DigestAlgorithm configured for this runner.
 func (w *WriterRunnerChecksum) GetAlgorithm() DigestAlgorithm {
 	return w.alg
 }
 
+// GetDigest returns the computed hexadecimal digest string and any accumulated errors.
 func (w *WriterRunnerChecksum) GetDigest() (string, error) {
-	w.errorLock.Lock()
-	defer w.errorLock.Unlock()
+	w.mu.Lock()
+	defer w.mu.Unlock()
 	return w.digest, errors.Combine(w.errors...)
 }
 

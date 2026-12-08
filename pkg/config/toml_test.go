@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -14,6 +15,7 @@ type configStruct struct {
 	Timeout Duration  `toml:"timeout"`
 	Host    EnvString `toml:"host"`
 	Start   Time      `toml:"start"`
+	Dir     Path      `toml:"dir"`
 }
 
 func TestDuration_TOML(t *testing.T) {
@@ -26,6 +28,7 @@ func TestDuration_TOML(t *testing.T) {
 		_, err := toml.Decode(tomlData, &cfg)
 		require.NoError(t, err)
 		assert.Equal(t, Duration(1*time.Hour+30*time.Minute), cfg.Timeout)
+		assert.Equal(t, 1*time.Hour+30*time.Minute, cfg.Timeout.Duration())
 	})
 
 	t.Run("Unmarshal duration with env variable", func(t *testing.T) {
@@ -34,6 +37,14 @@ func TestDuration_TOML(t *testing.T) {
 		_, err := toml.Decode(tomlData, &cfg)
 		require.NoError(t, err)
 		assert.Equal(t, Duration(2*time.Hour), cfg.Timeout)
+	})
+
+	t.Run("Unmarshal integer duration", func(t *testing.T) {
+		tomlData := `timeout = 5000000000` // 5 seconds in ns
+		var cfg configStruct
+		_, err := toml.Decode(tomlData, &cfg)
+		require.NoError(t, err)
+		assert.Equal(t, Duration(5*time.Second), cfg.Timeout)
 	})
 
 	t.Run("Marshal duration", func(t *testing.T) {
@@ -69,6 +80,7 @@ func TestEnvString_TOML(t *testing.T) {
 		_, err := toml.Decode(tomlData, &cfg)
 		require.NoError(t, err)
 		assert.Equal(t, EnvString("google.com"), cfg.Host)
+		assert.Equal(t, "google.com", cfg.Host.Value())
 	})
 
 	t.Run("Unmarshal string with env variable", func(t *testing.T) {
@@ -121,6 +133,16 @@ func TestTime_TOML(t *testing.T) {
 		require.NoError(t, err)
 		expected, _ := time.Parse(time.RFC3339, "2023-05-15T10:30:00Z")
 		assert.Equal(t, Time(expected), cfg.Start)
+		assert.Equal(t, expected, cfg.Start.Time())
+	})
+
+	t.Run("Unmarshal native TOML datetime", func(t *testing.T) {
+		tomlData := `start = 2023-05-15T10:30:00Z`
+		var cfg configStruct
+		_, err := toml.Decode(tomlData, &cfg)
+		require.NoError(t, err)
+		expected, _ := time.Parse(time.RFC3339, "2023-05-15T10:30:00Z")
+		assert.Equal(t, Time(expected), cfg.Start)
 	})
 
 	t.Run("Unmarshal time with env variable", func(t *testing.T) {
@@ -154,5 +176,54 @@ func TestTime_TOML(t *testing.T) {
 		_, err = toml.Decode(string(data), &res)
 		require.NoError(t, err)
 		assert.Equal(t, orig.Start, res.Start)
+	})
+}
+
+func TestPath_TOML(t *testing.T) {
+	os.Setenv("TEST_DIR_NAME", "my_data")
+	defer os.Unsetenv("TEST_DIR_NAME")
+
+	t.Run("Unmarshal relative path", func(t *testing.T) {
+		tomlData := `dir = "config/sub"`
+		var cfg configStruct
+		_, err := toml.Decode(tomlData, &cfg)
+		require.NoError(t, err)
+		cwd, err := os.Getwd()
+		require.NoError(t, err)
+		expected := filepath.ToSlash(filepath.Join(cwd, "config/sub"))
+		assert.Equal(t, Path(expected), cfg.Dir)
+	})
+
+	t.Run("Unmarshal path with env variable", func(t *testing.T) {
+		tomlData := `dir = "./%%TEST_DIR_NAME%%"`
+		var cfg configStruct
+		_, err := toml.Decode(tomlData, &cfg)
+		require.NoError(t, err)
+		cwd, err := os.Getwd()
+		require.NoError(t, err)
+		expected := filepath.ToSlash(filepath.Join(cwd, "my_data"))
+		assert.Equal(t, Path(expected), cfg.Dir)
+	})
+
+	t.Run("Marshal Path", func(t *testing.T) {
+		cfg := configStruct{
+			Dir: Path("/var/log/app"),
+		}
+		data, err := toml.Marshal(cfg)
+		require.NoError(t, err)
+		assert.Contains(t, string(data), `dir = "/var/log/app"`)
+	})
+
+	t.Run("Roundtrip Path", func(t *testing.T) {
+		orig := configStruct{
+			Dir: Path("/tmp/data"),
+		}
+		data, err := toml.Marshal(orig)
+		require.NoError(t, err)
+
+		var res configStruct
+		_, err = toml.Decode(string(data), &res)
+		require.NoError(t, err)
+		assert.Equal(t, orig.Dir, res.Dir)
 	})
 }

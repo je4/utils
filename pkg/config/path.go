@@ -1,6 +1,8 @@
 package config
 
 import (
+	"encoding"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -11,86 +13,145 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func fullpath(path string) (string, error) {
-	path = filepath.ToSlash(filepath.Clean(path))
-	// if empty use current folder
-	if path == "" {
+// FullPath resolves a path string into an absolute, normalized path with forward slashes.
+//
+// Resolution rules:
+//  1. Leading and trailing whitespace is trimmed.
+//  2. An empty path returns the current working directory.
+//  3. A path starting with "~", "~/", or "~\ " expands to the current user's home directory.
+//  4. Absolute paths (or root-prefixed paths like /var/log) are normalized with forward slashes.
+//  5. Relative paths are resolved against the current working directory.
+//  6. The resulting path is cleaned and formatted with forward slashes (filepath.ToSlash).
+func FullPath(path string) (string, error) {
+	raw := strings.TrimSpace(path)
+	if raw == "" {
 		currdir, err := os.Getwd()
 		if err != nil {
 			return "", errors.Wrap(err, "cannot get current directory")
 		}
 		return filepath.ToSlash(currdir), nil
 	}
-	// replace starting ~ with user home
-	if path[0] == '~' {
+
+	if raw == "~" || strings.HasPrefix(raw, "~/") || strings.HasPrefix(raw, `~\`) {
 		home, err := os.UserHomeDir()
 		if err != nil {
 			return "", errors.Wrap(err, "cannot get home directory")
 		}
-		path = filepath.ToSlash(filepath.Join(home, path[1:]))
+		if raw == "~" {
+			raw = home
+		} else {
+			raw = filepath.Join(home, raw[2:])
+		}
 	}
-	// if it is an absolute path, all fine
-	if filepath.IsAbs(path) || path[0] == '/' {
-		return path, nil
+
+	cleaned := filepath.ToSlash(filepath.Clean(raw))
+	if filepath.IsAbs(cleaned) || (len(cleaned) > 0 && (cleaned[0] == '/' || cleaned[0] == '\\')) {
+		return cleaned, nil
 	}
+
 	currdir, err := os.Getwd()
 	if err != nil {
 		return "", errors.Wrap(err, "cannot get current directory")
 	}
-	return filepath.ToSlash(filepath.Join(currdir, path)), nil
+	return filepath.ToSlash(filepath.Join(currdir, cleaned)), nil
 }
 
+// fullpath is retained as an internal alias for backward compatibility.
+func fullpath(path string) (string, error) {
+	return FullPath(path)
+}
+
+// Path represents a file system path configuration value.
+// On unmarshaling, %%VARIABLE%% environment placeholders are expanded and the path
+// is automatically resolved to an absolute, normalized path with forward slashes.
 type Path string
 
-func (es *Path) UnmarshalText(text []byte) error {
-	str := string(text)
-	matches := envRegexp.FindAllStringSubmatch(str, -1)
-	for _, match := range matches {
-		data := os.Getenv(match[1])
-		str = strings.ReplaceAll(str, match[0], data)
-	}
-	str, err := fullpath(str)
-	if err != nil {
-		return errors.Wrapf(err, "cannot get full path for %s", text)
-	}
+// String returns the normalized forward-slash path string.
+func (p Path) String() string {
+	return string(p)
+}
 
-	*es = (Path)(str)
+// Value returns the raw string value of Path.
+func (p Path) Value() string {
+	return string(p)
+}
+
+// Filepath returns the path formatted with the operating system's native path separator.
+func (p Path) Filepath() string {
+	return filepath.FromSlash(string(p))
+}
+
+// UnmarshalText unmarshals text bytes, expands environment variables, and resolves the full path.
+func (p *Path) UnmarshalText(text []byte) error {
+	expanded := ExpandEnv(string(text))
+	resolved, err := FullPath(expanded)
+	if err != nil {
+		return errors.Wrapf(err, "cannot resolve full path for %q", string(text))
+	}
+	*p = Path(resolved)
 	return nil
 }
 
-func (es *Path) String() string {
-	return string(*es)
+// MarshalText implements the encoding.TextMarshaler interface.
+func (p Path) MarshalText() ([]byte, error) {
+	return []byte(p), nil
 }
 
-func (es *Path) MarshalText() ([]byte, error) {
-	return []byte(*es), nil
+// MarshalYAML implements the yaml.Marshaler interface.
+func (p Path) MarshalYAML() (any, error) {
+	return string(p), nil
 }
 
-func (es Path) MarshalYAML() (any, error) {
-	return string(es), nil
-}
-
-func (es *Path) UnmarshalYAML(value *yaml.Node) error {
+// UnmarshalYAML implements the yaml.Unmarshaler interface.
+func (p *Path) UnmarshalYAML(value *yaml.Node) error {
 	var text string
 	if err := value.Decode(&text); err != nil {
 		return err
 	}
-	return es.UnmarshalText([]byte(text))
+	return p.UnmarshalText([]byte(text))
 }
 
-func (es Path) MarshalTOML() ([]byte, error) {
-	return []byte(fmt.Sprintf("%q", string(es))), nil
+// MarshalTOML implements the toml.Marshaler interface.
+func (p Path) MarshalTOML() ([]byte, error) {
+	return []byte(fmt.Sprintf("%q", string(p))), nil
 }
 
-func (es *Path) UnmarshalTOML(a any) error {
+// UnmarshalTOML implements the toml.Unmarshaler interface.
+func (p *Path) UnmarshalTOML(a any) error {
 	if text, ok := a.(string); ok {
-		return es.UnmarshalText([]byte(text))
+		return p.UnmarshalText([]byte(text))
 	}
-	return fmt.Errorf("expected string for Path, got %T", a)
+	return errors.Errorf("expected string for Path, got %T", a)
 }
 
-var _ fmt.Stringer = (*Path)(nil)
-var _ yaml.Unmarshaler = (*Path)(nil)
-var _ yaml.Marshaler = (*Path)(nil)
-var _ toml.Marshaler = (Path)("")
-var _ toml.Unmarshaler = (*Path)(nil)
+// MarshalJSON implements the json.Marshaler interface.
+func (p Path) MarshalJSON() ([]byte, error) {
+	return json.Marshal(string(p))
+}
+
+// UnmarshalJSON implements the json.Unmarshaler interface.
+func (p *Path) UnmarshalJSON(data []byte) error {
+	var text string
+	if err := json.Unmarshal(data, &text); err != nil {
+		return errors.Wrap(err, "cannot unmarshal Path from JSON")
+	}
+	return p.UnmarshalText([]byte(text))
+}
+
+// Compile-time interface compliance checks.
+var (
+	_ fmt.Stringer             = (*Path)(nil)
+	_ fmt.Stringer             = Path("")
+	_ encoding.TextMarshaler   = (*Path)(nil)
+	_ encoding.TextMarshaler   = Path("")
+	_ encoding.TextUnmarshaler = (*Path)(nil)
+	_ yaml.Marshaler           = (*Path)(nil)
+	_ yaml.Marshaler           = Path("")
+	_ yaml.Unmarshaler         = (*Path)(nil)
+	_ toml.Marshaler           = (*Path)(nil)
+	_ toml.Marshaler           = Path("")
+	_ toml.Unmarshaler         = (*Path)(nil)
+	_ json.Marshaler           = (*Path)(nil)
+	_ json.Marshaler           = Path("")
+	_ json.Unmarshaler         = (*Path)(nil)
+)

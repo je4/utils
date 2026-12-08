@@ -4,6 +4,7 @@ import (
 	"encoding"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"time"
 
 	"emperror.dev/errors"
@@ -11,68 +12,117 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+// Duration wraps time.Duration and adds support for environment variable expansion (%%VAR%%)
+// and seamless marshaling/unmarshaling across TOML, YAML, JSON, and Text formats.
 type Duration time.Duration
 
-func (d *Duration) UnmarshalTOML(a any) error {
-	if text, ok := a.(string); ok {
-		return d.UnmarshalText([]byte(text))
-	}
-	return errors.Errorf("expected string for duration, got %T", a)
+// Duration returns the underlying time.Duration.
+func (d Duration) Duration() time.Duration {
+	return time.Duration(d)
 }
 
-func (d Duration) MarshalTOML() ([]byte, error) {
-	return []byte(fmt.Sprintf("%q", d.String())), nil
+// String returns the string representation of the Duration.
+func (d Duration) String() string {
+	return time.Duration(d).String()
 }
 
-func (d *Duration) String() string {
-	return time.Duration(*d).String()
-}
-
+// UnmarshalText unmarshals text bytes into Duration, expanding any %%VARIABLE%% placeholders.
+// It supports standard Go duration strings (e.g. "1h30m", "45s") as well as integer nanosecond values.
 func (d *Duration) UnmarshalText(text []byte) error {
-	var es EnvString
-	if err := es.UnmarshalText(text); err != nil {
-		return errors.WithStack(err)
+	expanded := ExpandEnv(string(text))
+	duration, err := time.ParseDuration(expanded)
+	if err != nil {
+		if nanos, intErr := strconv.ParseInt(expanded, 10, 64); intErr == nil {
+			*d = Duration(time.Duration(nanos))
+			return nil
+		}
+		return errors.Wrapf(err, "cannot parse duration %q", expanded)
 	}
-	duration, err := time.ParseDuration(string(es))
-	if err == nil {
-		*d = (Duration)(duration)
-	}
-	return err
+	*d = Duration(duration)
+	return nil
 }
 
-func (d *Duration) MarshalText() ([]byte, error) {
-	return []byte(time.Duration(*d).String()), nil
+// MarshalText implements the encoding.TextMarshaler interface.
+func (d Duration) MarshalText() ([]byte, error) {
+	return []byte(time.Duration(d).String()), nil
 }
 
+// MarshalYAML implements the yaml.Marshaler interface.
 func (d Duration) MarshalYAML() (any, error) {
 	return time.Duration(d).String(), nil
 }
 
+// UnmarshalYAML implements the yaml.Unmarshaler interface.
 func (d *Duration) UnmarshalYAML(value *yaml.Node) error {
-	var text string
-	if err := value.Decode(&text); err != nil {
-		return err
+	var nanos int64
+	if err := value.Decode(&nanos); err == nil {
+		*d = Duration(time.Duration(nanos))
+		return nil
 	}
-	return d.UnmarshalText([]byte(text))
+	var text string
+	if err := value.Decode(&text); err == nil {
+		return d.UnmarshalText([]byte(text))
+	}
+	return errors.Errorf("cannot unmarshal YAML node %q into Duration", value.Value)
 }
 
+// MarshalTOML implements the toml.Marshaler interface.
+func (d Duration) MarshalTOML() ([]byte, error) {
+	return []byte(fmt.Sprintf("%q", time.Duration(d).String())), nil
+}
+
+// UnmarshalTOML implements the toml.Unmarshaler interface.
+func (d *Duration) UnmarshalTOML(a any) error {
+	switch v := a.(type) {
+	case string:
+		return d.UnmarshalText([]byte(v))
+	case int64:
+		*d = Duration(time.Duration(v))
+		return nil
+	case int:
+		*d = Duration(time.Duration(v))
+		return nil
+	case float64:
+		*d = Duration(time.Duration(v))
+		return nil
+	default:
+		return errors.Errorf("expected string or integer for Duration, got %T", a)
+	}
+}
+
+// MarshalJSON implements the json.Marshaler interface.
 func (d Duration) MarshalJSON() ([]byte, error) {
 	return json.Marshal(time.Duration(d).String())
 }
 
+// UnmarshalJSON implements the json.Unmarshaler interface.
 func (d *Duration) UnmarshalJSON(data []byte) error {
-	var text string
-	if err := json.Unmarshal(data, &text); err != nil {
-		return errors.Wrap(err, "cannot unmarshal duration from json")
+	var nanos int64
+	if err := json.Unmarshal(data, &nanos); err == nil {
+		*d = Duration(time.Duration(nanos))
+		return nil
 	}
-	return d.UnmarshalText([]byte(text))
+	var text string
+	if err := json.Unmarshal(data, &text); err == nil {
+		return d.UnmarshalText([]byte(text))
+	}
+	return errors.Errorf("cannot unmarshal JSON %s into Duration", string(data))
 }
 
-var _ yaml.Unmarshaler = (*Duration)(nil)
-var _ yaml.Marshaler = (*Duration)(nil)
-var _ fmt.Stringer = (*Duration)(nil)
-var _ encoding.TextMarshaler = (*Duration)(nil)
-var _ toml.Marshaler = (*Duration)(nil)
-var _ toml.Unmarshaler = (*Duration)(nil)
-var _ json.Marshaler = (*Duration)(nil)
-var _ json.Unmarshaler = (*Duration)(nil)
+// Compile-time interface compliance checks.
+var (
+	_ fmt.Stringer             = (*Duration)(nil)
+	_ fmt.Stringer             = Duration(0)
+	_ encoding.TextMarshaler   = (*Duration)(nil)
+	_ encoding.TextMarshaler   = Duration(0)
+	_ encoding.TextUnmarshaler = (*Duration)(nil)
+	_ yaml.Marshaler           = (*Duration)(nil)
+	_ yaml.Marshaler           = Duration(0)
+	_ yaml.Unmarshaler         = (*Duration)(nil)
+	_ toml.Marshaler           = (*Duration)(nil)
+	_ toml.Marshaler           = Duration(0)
+	_ toml.Unmarshaler         = (*Duration)(nil)
+	_ json.Marshaler           = (*Duration)(nil)
+	_ json.Marshaler           = Duration(0)
+	_ json.Unmarshaler         = (*Duration)(nil)
+)

@@ -1,7 +1,7 @@
 package stashconfig
 
 import (
-	"go.ub.unibas.ch/cloud/certloader/v2/pkg/loader"
+	"go.ub.unibas.ch/cloud/certloader/v3/pkg/loader"
 )
 
 type StashConfig struct {

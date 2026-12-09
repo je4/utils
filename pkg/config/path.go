@@ -22,6 +22,8 @@ import (
 //  4. Absolute paths (or root-prefixed paths like /var/log) are normalized with forward slashes.
 //  5. Relative paths are resolved against the current working directory.
 //  6. The resulting path is cleaned and formatted with forward slashes (filepath.ToSlash).
+//
+// Deprecated: Use go.ub.unibas.ch/config/pkg/types.FullPath instead.
 func FullPath(path string) (string, error) {
 	raw := strings.TrimSpace(path)
 	if raw == "" {
@@ -64,6 +66,8 @@ func fullpath(path string) (string, error) {
 // Path represents a file system path configuration value.
 // On unmarshaling, %%VARIABLE%% environment placeholders are expanded and the path
 // is automatically resolved to an absolute, normalized path with forward slashes.
+//
+// Deprecated: Use go.ub.unibas.ch/config/pkg/types.Path instead.
 type Path string
 
 // String returns the normalized forward-slash path string.

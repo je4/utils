@@ -14,6 +14,8 @@ import (
 
 // Duration wraps time.Duration and adds support for environment variable expansion (%%VAR%%)
 // and seamless marshaling/unmarshaling across TOML, YAML, JSON, and Text formats.
+//
+// Deprecated: Use go.ub.unibas.ch/config/pkg/types.Duration instead.
 type Duration time.Duration
 
 // Duration returns the underlying time.Duration.

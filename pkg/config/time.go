@@ -23,6 +23,8 @@ var timeFormats = []string{
 
 // Time wraps time.Time and adds support for environment variable expansion (%%VAR%%),
 // flexible datetime parsing, and seamless marshaling/unmarshaling across TOML, YAML, JSON, and Text formats.
+//
+// Deprecated: Use go.ub.unibas.ch/config/pkg/types.Time instead.
 type Time time.Time
 
 // Time returns the underlying time.Time.
@@ -36,6 +38,8 @@ func (t Time) String() string {
 }
 
 // ParseTime attempts to parse a datetime string using supported standard layouts.
+//
+// Deprecated: Use go.ub.unibas.ch/config/pkg/types.ParseTime instead.
 func ParseTime(str string) (time.Time, error) {
 	for _, format := range timeFormats {
 		if parsed, err := time.Parse(format, str); err == nil {

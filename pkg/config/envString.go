@@ -18,6 +18,8 @@ var envRegexp = regexp.MustCompile(`%%([^%]+)%%`)
 // ExpandEnv replaces %%VARIABLE%% placeholders in the provided string with the
 // corresponding environment variable values from the system environment.
 // If a referenced environment variable is unset, the placeholder is replaced with an empty string.
+//
+// Deprecated: Use go.ub.unibas.ch/config/pkg/types.ExpandEnv instead.
 func ExpandEnv(str string) string {
 	matches := envRegexp.FindAllStringSubmatch(str, -1)
 	for _, match := range matches {
@@ -29,6 +31,8 @@ func ExpandEnv(str string) string {
 
 // EnvString represents a string configuration value that automatically expands
 // %%VARIABLE%% environment placeholders during unmarshaling across TOML, YAML, JSON, and Text formats.
+//
+// Deprecated: Use go.ub.unibas.ch/config/pkg/types.EnvString instead.
 type EnvString string
 
 // String returns the underlying string value.

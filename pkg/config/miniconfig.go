@@ -11,6 +11,8 @@ import (
 
 // MiniConfig is a flat key-value map supporting dot-separated hierarchical keys (e.g. "server.api.timeout").
 // On marshaling, it converts flat dot-separated keys into a deeply nested structure for TOML, YAML, and JSON.
+//
+// Deprecated: Use go.ub.unibas.ch/config/pkg/types.MiniConfig instead.
 type MiniConfig map[string]any
 
 // ToNestedMap converts the flat dot-separated map into a hierarchical nested map.
@@ -37,6 +39,8 @@ func (m MiniConfig) ToNestedMap() map[string]any {
 }
 
 // FlattenMap recursively converts a nested map into a flat MiniConfig with dot-separated lowercase keys.
+//
+// Deprecated: Use go.ub.unibas.ch/config/pkg/types.FlattenMap instead.
 func FlattenMap(nested map[string]any) MiniConfig {
 	result := make(MiniConfig)
 	flatten("", nested, result)

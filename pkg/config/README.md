@@ -1,5 +1,7 @@
 # Package config
 
+> **DEPRECATED**: This package is deprecated and no longer maintained. Please use [`go.ub.unibas.ch/config/pkg/types`](https://go.ub.unibas.ch/config) instead.
+
 `pkg/config` provides specialized data types and utilities for application configuration in Go. It simplifies configuration management by offering automatic environment variable expansion, robust path resolution, flexible datetime and duration parsing, and format-agnostic marshaling/unmarshaling across **TOML**, **YAML**, **JSON**, and **Text**.
 
 ---

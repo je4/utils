@@ -2,10 +2,11 @@ package JWTInterceptor
 
 import (
 	"bytes"
+	"crypto/subtle"
 	"emperror.dev/errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"github.com/golang-jwt/jwt"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	"hash"
 	"io"
@@ -22,20 +23,8 @@ var allowedContentTypes = []string{
 
 func checkToken(tokenStr string, jwtKey string, jwtAlg []string) (jwt.MapClaims, error) {
 	token, err := jwt.Parse(tokenStr, func(token *jwt.Token) (interface{}, error) {
-		talg := token.Method.Alg()
-		algOK := false
-		for _, a := range jwtAlg {
-			if talg == a {
-				algOK = true
-				break
-			}
-		}
-		if !algOK {
-			return false, fmt.Errorf("unexpected signing method (allowed are %v): %v", jwtAlg, token.Header["alg"])
-		}
-
 		return []byte(jwtKey), nil
-	})
+	}, jwt.WithValidMethods(jwtAlg))
 	if err != nil {
 		return nil, fmt.Errorf("invalid token: %v", err)
 	}
@@ -49,7 +38,7 @@ func checkToken(tokenStr string, jwtKey string, jwtAlg []string) (jwt.MapClaims,
 	return claims, nil
 }
 
-func jwtInterceptor(r *http.Request, hashLock sync.Mutex, service, function string, level JWTInterceptorLevel, jwtKey string, jwtAlg []string, h hash.Hash, adminBearer string) (int, error) {
+func jwtInterceptor(r *http.Request, hashLock *sync.Mutex, service, function string, level JWTInterceptorLevel, jwtKey string, jwtAlg []string, h hash.Hash, adminBearer string) (int, error) {
 	var err error
 
 	// extract authorization bearer
@@ -61,7 +50,7 @@ func jwtInterceptor(r *http.Request, hashLock sync.Mutex, service, function stri
 		} else {
 			reqToken = splitToken[1]
 		}
-		if adminBearer != "" && reqToken == adminBearer {
+		if adminBearer != "" && subtle.ConstantTimeCompare([]byte(reqToken), []byte(adminBearer)) == 1 {
 			return http.StatusOK, nil
 		}
 	} else {
@@ -118,8 +107,9 @@ func jwtInterceptor(r *http.Request, hashLock sync.Mutex, service, function stri
 
 		checksum := fmt.Sprintf("%x", checksumBytes)
 
-		if checksum != claims["checksum"] {
-			return http.StatusForbidden, errors.New(fmt.Sprintf("JWTInterceptor: invalid checksum: %s != %s", checksum, claims["checksum"]))
+		claimsChecksum, ok := claims["checksum"].(string)
+		if !ok || subtle.ConstantTimeCompare([]byte(checksum), []byte(claimsChecksum)) != 1 {
+			return http.StatusForbidden, errors.New(fmt.Sprintf("JWTInterceptor: invalid checksum: %s != %v", checksum, claims["checksum"]))
 		}
 	}
 
@@ -130,11 +120,13 @@ func jwtInterceptor(r *http.Request, hashLock sync.Mutex, service, function stri
 	return http.StatusOK, nil
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func JWTInterceptorGIN(service, function string, level JWTInterceptorLevel, jwtKey string, jwtAlg []string, h hash.Hash, adminBearer string, log zLogger.ZLogger) gin.HandlerFunc {
 	var hashLock sync.Mutex
 	function = strings.ToLower(function)
 	return gin.HandlerFunc(func(g *gin.Context) {
-		status, err := jwtInterceptor(g.Request, hashLock, service, function, level, jwtKey, jwtAlg, h, adminBearer)
+		status, err := jwtInterceptor(g.Request, &hashLock, service, function, level, jwtKey, jwtAlg, h, adminBearer)
 		if err != nil {
 			log.Error().Err(err).Msg("JWTInterceptor: error")
 			g.AbortWithError(status, err)
@@ -148,7 +140,7 @@ func JWTInterceptor(service, function string, level JWTInterceptorLevel, next ht
 	var hashLock sync.Mutex
 	function = strings.ToLower(function)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		status, err := jwtInterceptor(r, hashLock, service, function, level, jwtKey, jwtAlg, h, adminBearer)
+		status, err := jwtInterceptor(r, &hashLock, service, function, level, jwtKey, jwtAlg, h, adminBearer)
 		if err != nil {
 			log.Error().Err(err).Msg("JWTInterceptor: error")
 			http.Error(w, err.Error(), status)

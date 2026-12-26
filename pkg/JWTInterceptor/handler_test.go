@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"crypto/sha512"
 	"fmt"
-	"github.com/golang-jwt/jwt"
-	"github.com/op/go-logging"
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/rs/zerolog"
 	"io"
 	"log"
 	"net/http"
@@ -17,13 +17,13 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	logger, _ := logging.GetLogger("test")
+	logger := zerolog.Nop()
 	hello := func() http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) { fmt.Fprintf(w, "hello\n") })
 	}
 
 	mux := http.NewServeMux()
-	mux.Handle("/test/sub", JWTInterceptor("test", "func", Secure, hello(), "secret", []string{"HS256", "HS384", "HS512"}, sha512.New(), logger))
+	mux.Handle("/test/sub", JWTInterceptor("test", "func", Secure, hello(), "secret", []string{"HS256", "HS384", "HS512"}, sha512.New(), "", &logger))
 	srv := &http.Server{
 		Handler: mux,
 		Addr:    ":7788",

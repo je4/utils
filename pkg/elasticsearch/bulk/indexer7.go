@@ -3,9 +3,15 @@ package bulk
 import (
 	"bytes"
 	"context"
-	"emperror.dev/errors"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"os"
+	"strings"
+	"sync/atomic"
+	"time"
+
+	"emperror.dev/errors"
 	"github.com/cenkalti/backoff/v3"
 	"github.com/dustin/go-humanize"
 	"github.com/elastic/elastic-transport-go/v8/elastictransport"
@@ -13,11 +19,6 @@ import (
 	"github.com/elastic/go-elasticsearch/v7/esutil"
 	"github.com/rs/zerolog"
 	"go.elastic.co/apm/module/apmelasticsearch"
-	"net/http"
-	"os"
-	"strings"
-	"sync/atomic"
-	"time"
 )
 
 type Indexer7 struct {
@@ -30,6 +31,8 @@ type Indexer7 struct {
 	countError      uint64
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewIndexer7(address string, index string, logger *zerolog.Logger) (Indexer, error) {
 	var err error
 	idx := &Indexer7{
@@ -115,9 +118,7 @@ func (idx *Indexer7) CreateIndex(schema []byte) error {
 	res.Body.Close()
 	res, err = idx.es.Indices.Create(idx.index, idx.es.Indices.Create.WithBody(bytes.NewReader(schema)))
 	if err != nil {
-		if err != nil || res.IsError() {
-			return errors.Wrapf(err, "Cannot create index %s", idx.index)
-		}
+		return errors.Wrapf(err, "Cannot create index %s", idx.index)
 	}
 	defer res.Body.Close()
 	if res.IsError() {

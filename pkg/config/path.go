@@ -58,11 +58,6 @@ func FullPath(path string) (string, error) {
 	return filepath.ToSlash(filepath.Join(currdir, cleaned)), nil
 }
 
-// fullpath is retained as an internal alias for backward compatibility.
-func fullpath(path string) (string, error) {
-	return FullPath(path)
-}
-
 // Path represents a file system path configuration value.
 // On unmarshaling, %%VARIABLE%% environment placeholders are expanded and the path
 // is automatically resolved to an absolute, normalized path with forward slashes.

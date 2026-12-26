@@ -31,6 +31,8 @@ type Indexer8 struct {
 	countError      uint64
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewIndexer8(address string, index string, apikey string, logger *zerolog.Logger) (Indexer, error) {
 	var err error
 	idx := &Indexer8{

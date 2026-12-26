@@ -10,6 +10,8 @@ import (
 	"time"
 )
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewLimitedClient(concurrency int64, requestTimeout, tokenTimeout time.Duration, caCert []byte) *LimitedClient {
 
 	caCertPool := x509.NewCertPool()

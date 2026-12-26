@@ -43,6 +43,8 @@ type SSHtunnel struct {
 	wg       sync.WaitGroup
 }
 
+// Intentionally kept.
+//noinspection GoUnusedExportedFunction
 func NewSSHTunnel(user, privateKey string, serverEndpoint *Endpoint, tunnels map[string]*SourceDestination, log *logging.Logger) (*SSHtunnel, error) {
 	key, err := ioutil.ReadFile(privateKey)
 	if err != nil {

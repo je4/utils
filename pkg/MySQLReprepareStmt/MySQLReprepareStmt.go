@@ -23,6 +23,8 @@ func IsRePrepareError(err error) bool {
 	return false
 }
 
+// Intentionally kept.
+//noinspection GoUnusedExportedFunction
 func Prepare(db *sql.DB, query string) (*Stmt, error) {
 	s := &Stmt{
 		query: query,
@@ -31,6 +33,8 @@ func Prepare(db *sql.DB, query string) (*Stmt, error) {
 	return s, s.Prepare()
 }
 
+// Intentionally kept.
+//noinspection GoUnusedExportedFunction
 func PrepareContext(ctx context.Context, db *sql.DB, query string) (*Stmt, error) {
 	s := &Stmt{
 		query: query,

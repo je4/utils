@@ -10,6 +10,8 @@ import (
 	"io"
 )
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewKVBadger(db *badger.DB) *KVBadger {
 	return &KVBadger{
 		badger: db,

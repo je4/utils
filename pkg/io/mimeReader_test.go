@@ -43,10 +43,10 @@ type bufTest struct {
 
 func iterateTests(yield func(bufTest) bool) {
 	tests := []bufTest{
-		bufTest{false, 0, 0, "application/octet-stream", []byte{00, 00, 00, 00}, bytes.NewBuffer([]byte{})},
-		bufTest{false, 0, 4, "application/octet-stream", []byte{137, 80, 78, 71}, bytes.NewBuffer([]byte{137, 80, 78, 71})},
-		bufTest{true, 100, 3104, "image/png", []byte{137, 80, 78, 71}, nil},
-		bufTest{true, 10, 130, "application/octet-stream", []byte{137, 80, 78, 71}, nil},
+		{false, 0, 0, "application/octet-stream", []byte{00, 00, 00, 00}, bytes.NewBuffer([]byte{})},
+		{false, 0, 4, "application/octet-stream", []byte{137, 80, 78, 71}, bytes.NewBuffer([]byte{137, 80, 78, 71})},
+		{true, 100, 3104, "image/png", []byte{137, 80, 78, 71}, nil},
+		{true, 10, 130, "application/octet-stream", []byte{137, 80, 78, 71}, nil},
 	}
 	for _, test := range tests {
 		if !yield(test) {

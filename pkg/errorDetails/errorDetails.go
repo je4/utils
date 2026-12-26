@@ -1,10 +1,8 @@
 package errorDetails
 
 import (
-	"context"
 	"emperror.dev/emperror"
 	"emperror.dev/errors"
-	"google.golang.org/appengine/log"
 )
 
 var errorCodes = NewDetailFactory()
@@ -14,6 +12,8 @@ type ErrorDetails struct {
 	ErrorMessage string `json:"errorMessage"`
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func GetErrorStacktrace(err error) errors.StackTrace {
 	type stackTracer interface {
 		StackTrace() errors.StackTrace
@@ -50,6 +50,8 @@ func GetDetails(err error) []*ErrorDetails {
 	return details
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func GetDetailCodes(err error) []string {
 	var codes []string
 	details := GetDetails(err)
@@ -59,11 +61,11 @@ func GetDetailCodes(err error) []string {
 	return codes
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func WithDetail(err error, errorCode string) error {
 	detail, ok := GetErrorDetails(errorCode)
 	if !ok {
-		var _err = errors.Errorf("unknown error code: %s", errorCode)
-		log.Debugf(context.Background(), "%v%+v", _err, GetErrorStacktrace(err))
 		return errors.WithDetails(err, NewErrorDetails(errorCode, "unknown error"))
 	}
 	return errors.WithDetails(err, detail)
@@ -84,6 +86,8 @@ func NewDetailFactory() DetailFactory {
 
 type DetailFactory map[string]string
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func SetErrorDetails(errorCode string, errorMessage string) {
 	errorCodes[errorCode] = errorMessage
 }
@@ -96,6 +100,8 @@ func GetErrorDetails(errorCode string) (*ErrorDetails, bool) {
 	return NewErrorDetails(errorCode, str), true
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func GetErrorDetailsList() []*ErrorDetails {
 	var details = []*ErrorDetails{}
 	for errorCode, errorMessage := range errorCodes {

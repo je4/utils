@@ -1,12 +1,16 @@
 package badgerBuffer
 
 import (
-	"emperror.dev/errors"
-	"github.com/dgraph-io/badger/v4"
 	"sync"
 	"sync/atomic"
+
+	"emperror.dev/errors"
+	"github.com/dgraph-io/badger/v4"
 )
 
+// NewBadgerBuffer
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewBadgerBuffer(size int, db *badger.DB, cond *sync.Cond, sharedCond *atomic.Bool) (*BadgerBuffer, error) {
 	return &BadgerBuffer{
 		vals:       make([]*kv, 0, size),

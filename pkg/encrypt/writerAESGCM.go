@@ -42,6 +42,8 @@ type WriterAESGCM struct {
 	handle    *keyset.Handle
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewEncryptWriterAESGCM(dest io.Writer, aad []byte, keyTemplate *tink_go_proto.KeyTemplate, writer ...io.Writer) (*WriterAESGCM, error) {
 	var err error
 	c := &WriterAESGCM{}

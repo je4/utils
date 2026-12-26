@@ -18,6 +18,8 @@ type URI struct {
 	Fragment  string
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func Parse(str string) (*URI, error) {
 	u := &URI{}
 	groupNames := uriRegexp.SubexpNames()

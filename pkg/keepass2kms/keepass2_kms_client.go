@@ -16,6 +16,8 @@ const keepass2Prefix = "keepass2://"
 // keyPath is the path inside the kdbx file to the key.
 // kdbxPassword is the password to the kdbx file.
 // credentials is the password to be stored in the key.
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewClientWithCredentials(kdbx string, name string, credentials string) (registry.KMSClient, error) {
 	/*
 		if !strings.HasPrefix(strings.ToLower(kdbx), keepass2Prefix) {

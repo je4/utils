@@ -25,6 +25,8 @@ type ZLogger interface {
 	With() zerolog.Context
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func LogLevel(str string) zerolog.Level {
 	switch strings.ToUpper(str) {
 	case "DEBUG":

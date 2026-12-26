@@ -3,7 +3,7 @@ package JWTInterceptor
 import (
 	"bytes"
 	"fmt"
-	"github.com/golang-jwt/jwt"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/pkg/errors"
 	"hash"
 	"io"
@@ -34,7 +34,7 @@ type Claims struct {
 	Checksum string `json:"checksum"`
 	Service  string `json:"service"`
 	Function string `json:"function"`
-	jwt.StandardClaims
+	jwt.RegisteredClaims
 }
 
 func NewJWTTransport(

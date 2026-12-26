@@ -6,6 +6,8 @@ import (
 	oai "github.com/sashabaranov/go-openai"
 )
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewKVGCache(cache gcache.Cache) *KVGCache {
 	return &KVGCache{
 		cache: cache,

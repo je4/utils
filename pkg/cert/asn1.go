@@ -18,6 +18,8 @@ func NewASN1UnstructuredName(val string) pkix.AttributeTypeAndValue {
 	}
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewASN1EmailAddress(val string) pkix.AttributeTypeAndValue {
 	return pkix.AttributeTypeAndValue{
 		Type: OIDASN1EmailAddress,

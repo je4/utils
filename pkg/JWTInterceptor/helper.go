@@ -2,7 +2,7 @@ package JWTInterceptor
 
 import (
 	"fmt"
-	"github.com/golang-jwt/jwt"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/pkg/errors"
 	"hash"
 	"net/url"
@@ -22,7 +22,7 @@ func buildHash(h hash.Hash, service, function, method, query string, data []byte
 		return nil, errors.Wrapf(err, "cannot write rawquery to checksum")
 	}
 	if _, err := h.Write([]byte(strings.ToUpper(method))); err != nil {
-		return nil, errors.Wrapf(err, fmt.Sprintf("cannot write method to checksum"))
+		return nil, errors.Wrapf(err, "cannot write method to checksum")
 	}
 	if _, err := h.Write([]byte(query)); err != nil {
 		return nil, errors.Wrapf(err, "cannot write rawquery to checksum")
@@ -31,7 +31,7 @@ func buildHash(h hash.Hash, service, function, method, query string, data []byte
 		data = []byte{}
 	}
 	if _, err := h.Write(data); err != nil {
-		return nil, errors.Wrapf(err, fmt.Sprintf("cannot write body to checksum"))
+		return nil, errors.Wrapf(err, "cannot write body to checksum")
 	}
 	hashbytes := h.Sum(nil)
 
@@ -78,8 +78,8 @@ func createToken(
 	claims := &Claims{
 		Service:  service,
 		Function: function,
-		StandardClaims: jwt.StandardClaims{
-			ExpiresAt: time.Now().Add(lifetime).Unix(),
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(lifetime)),
 			Issuer:    "JWTInterceptor",
 		},
 	}

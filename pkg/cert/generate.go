@@ -19,6 +19,8 @@ import (
 )
 
 // DefaultCertificate generates random TLS certificates.
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func DefaultCertificate() (*tls.Certificate, error) {
 	randomBytes := make([]byte, 100)
 	_, err := rand.Read(randomBytes)

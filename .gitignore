@@ -25,3 +25,4 @@ go.work
 /data/ca/ca_old.key.pem
 *.pem
 .junie/plans
+/qodana.yaml

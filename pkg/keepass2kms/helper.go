@@ -82,6 +82,8 @@ func mkProtectedValue(key string, value string) keepass.ValueData {
 	}
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func LoadKeePassDBFromFile(file, credentials string) (*keepass.Database, error) {
 	fp, err := os.Open(file)
 	if err != nil {

@@ -9,6 +9,8 @@ import (
 	oai "github.com/sashabaranov/go-openai"
 )
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewClientV2(apiKey string, kv KVStore, logger zLogger.ZLogger) *ClientV2 {
 	return &ClientV2{
 		client: oai.NewClient(apiKey),

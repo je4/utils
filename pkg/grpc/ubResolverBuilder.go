@@ -2,13 +2,14 @@ package grpc
 
 import (
 	"fmt"
+	"net/url"
+	"sync"
+
 	"github.com/op/go-logging"
 	"github.com/pkg/errors"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/resolver"
-	"net/url"
-	"sync"
 )
 
 const ubResolverScheme = "ubbasel"
@@ -21,6 +22,8 @@ type ResolverEntity struct {
 
 type ResolverData map[string]ResolverEntity
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewUBResolver(addrs ResolverData) *UBResolverBuilder {
 	r := &UBResolverBuilder{addrs: addrs}
 	return r
@@ -61,6 +64,7 @@ func (r *UBResolverBuilder) Dial(name string) (*grpc.ClientConn, error) {
 func parseTarget(target string) (ret resolver.Target) {
 	u, err := url.Parse(target)
 	if err != nil {
+		u = &url.URL{}
 		u.RawPath = target
 	}
 	ret.URL = *u

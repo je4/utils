@@ -17,6 +17,8 @@ type ZWrapper interface {
 	Panicf(msg string, args ...any)
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewZWrapper(z ZLogger) ZWrapper {
 	return &zWrapper{z}
 }

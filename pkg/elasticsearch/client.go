@@ -11,6 +11,8 @@ import (
 	"time"
 )
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewClient(address string, index string, apikey string, logger *zerolog.Logger) (*elasticsearch.TypedClient, error) {
 	cfg := &Elastic8Config{
 		Adresses:               []string{address},

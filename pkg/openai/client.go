@@ -14,6 +14,8 @@ import (
 	"io"
 )
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewClient(apiKey string, db *badger.DB, logger zLogger.ZLogger) *Client {
 
 	return &Client{

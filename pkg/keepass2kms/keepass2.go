@@ -13,6 +13,8 @@ type Keepass2 struct {
 	backupExtension string
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewKeepass2(filename string, credentials string, backupExtension string) (*Keepass2, error) {
 	kp2 := &Keepass2{
 		filename:        filename,

@@ -9,6 +9,8 @@ import (
 
 const staticPrefix = "static://"
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewClient(credential string) (registry.KMSClient, error) {
 	client := &staticClient{
 		credential: credential,

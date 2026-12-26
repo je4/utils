@@ -10,6 +10,8 @@ import (
 
 type RegisterService func(srv *grpc.Server)
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func Startup(addr string, token string, serverCertPEM, serverKeyPEM []byte, opts []grpc.ServerOption, register RegisterService, wg *sync.WaitGroup) (ShutdownService, error) {
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
@@ -33,6 +35,7 @@ func Startup(addr string, token string, serverCertPEM, serverKeyPEM []byte, opts
 	if serverCertPEM != nil {
 		creds, err := NewServerTLSCredentials(serverCertPEM, serverKeyPEM)
 		if err != nil {
+			_ = listener.Close()
 			return nil, errors.Wrap(err, "cannot create credentials")
 		}
 		opts = append(opts, grpc.Creds(creds))
@@ -41,7 +44,10 @@ func Startup(addr string, token string, serverCertPEM, serverKeyPEM []byte, opts
 	register(grpcServer)
 
 	go func() {
-		defer wg.Done()
+		defer func() {
+			_ = listener.Close()
+			wg.Done()
+		}()
 		fmt.Printf("starting grpc server at %s\n", addr)
 		if err := grpcServer.Serve(listener); err != nil {
 			fmt.Printf("error starting grpc server at %s: %v\n", addr, err)

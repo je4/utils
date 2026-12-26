@@ -9,6 +9,8 @@ type WriteIgnoreCloser struct {
 	io.WriteCloser
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewWriteIgnoreCloser(wc io.WriteCloser) *WriteIgnoreCloser {
 	return &WriteIgnoreCloser{wc}
 }
@@ -25,6 +27,8 @@ type ReadIgnoreCloser struct {
 	io.ReadCloser
 }
 
+// Intentionally kept.
+// noinspection GoUnusedExportedFunction
 func NewReadIgnoreCloser(rc io.ReadCloser) *ReadIgnoreCloser {
 	return &ReadIgnoreCloser{rc}
 }

@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"emperror.dev/errors"
 )
 
 // TestChecksumWriter verifies that ChecksumWriter concurrently computes multiple
@@ -382,7 +384,7 @@ func TestChecksumWriter_DeduplicationAndClosed(t *testing.T) {
 
 	// Writing after close should return ErrWriterClosed
 	_, err = w.Write([]byte("after close"))
-	if err != ErrWriterClosed {
+	if !errors.Is(err, ErrWriterClosed) {
 		t.Fatalf("expected ErrWriterClosed after close, got %v", err)
 	}
 

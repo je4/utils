@@ -1,8 +1,9 @@
 package indexer
 
 import (
-	"emperror.dev/errors"
 	"io"
+
+	"emperror.dev/errors"
 )
 
 type WriteIgnoreCloser struct {

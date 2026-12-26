@@ -1,9 +1,10 @@
 package zipasfolder
 
 import (
-	"emperror.dev/errors"
 	"io"
 	"io/fs"
+
+	"emperror.dev/errors"
 )
 
 func NewFile(fileInfo fs.FileInfo, rc io.ReadCloser, lock *Mutex) *File {

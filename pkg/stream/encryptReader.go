@@ -2,10 +2,11 @@ package stream
 
 import (
 	"crypto/cipher"
-	"github.com/blend/go-sdk/crypto"
-	logger "github.com/op/go-logging"
 	"hash"
 	"io"
+
+	"github.com/blend/go-sdk/crypto"
+	logger "github.com/op/go-logging"
 )
 
 const (
@@ -43,7 +44,7 @@ func (er *EncryptReader) StartReader(reader io.Reader) io.Reader {
 
 	pr, pw := io.Pipe()
 	go func() {
-		defer pw.Close()
+		defer func() { _ = pw.Close() }()
 		var rbuf = make([]byte, BUFSIZE)
 		for {
 			n, err := enc.Read(rbuf)

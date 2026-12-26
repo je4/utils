@@ -2,13 +2,14 @@ package JWTInterceptor
 
 import (
 	"fmt"
-	"github.com/golang-jwt/jwt/v5"
-	"github.com/pkg/errors"
 	"hash"
 	"net/url"
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/pkg/errors"
 )
 
 func buildHash(h hash.Hash, service, function, method, query string, data []byte) ([]byte, error) {

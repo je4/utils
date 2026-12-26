@@ -9,3 +9,8 @@ type Encrypter interface {
 type Decrypter interface {
 	Decrypt([]byte) ([]byte, error)
 }
+
+type Crypter interface {
+	Encrypter
+	Decrypter
+}

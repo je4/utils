@@ -1,7 +1,6 @@
 package config
 
 import (
-	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -9,10 +8,8 @@ import (
 )
 
 func TestExpandEnv(t *testing.T) {
-	os.Setenv("FOO", "hello")
-	os.Setenv("BAR", "world")
-	defer os.Unsetenv("FOO")
-	defer os.Unsetenv("BAR")
+	t.Setenv("FOO", "hello")
+	t.Setenv("BAR", "world")
 
 	t.Run("no variables", func(t *testing.T) {
 		assert.Equal(t, "plain text", ExpandEnv("plain text"))

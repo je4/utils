@@ -2,9 +2,10 @@ package jsonutil
 
 import (
 	"encoding/json"
+	"reflect"
+
 	"github.com/pkg/errors"
 	"golang.org/x/exp/slices"
-	"reflect"
 )
 
 // Overflow is used for json fields not represented within the struct
@@ -100,7 +101,7 @@ func UnmarshalStructWithMap(data []byte, v any) error {
 			jsonValue = reflect.MakeSlice(reflect.SliceOf(elemType), 0, 0).Interface()
 		case reflect.Struct:
 			jsonValue = reflect.New(fldType.Type).Interface()
-		case reflect.Ptr:
+		case reflect.Pointer:
 			jsonValue = reflect.New(fldValue.Type().Elem()).Interface()
 		default:
 			jsonValue = reflect.New(fldType.Type).Elem().Interface()
@@ -138,6 +139,8 @@ func UnmarshalStructWithMap(data []byte, v any) error {
 			if ok {
 				jsonValue = int64(flVal)
 			}
+		default:
+			// non-signed-integer kinds keep their unmarshaled value
 		}
 
 		// now we should have the correct value in jsonValue

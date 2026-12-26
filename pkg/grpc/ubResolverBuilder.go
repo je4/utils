@@ -54,7 +54,7 @@ func (r *UBResolverBuilder) Dial(name string) (*grpc.ClientConn, error) {
 		opts = append(opts, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	}
 	addr := fmt.Sprintf("%s:%s", ubResolverScheme, name)
-	conn, err := grpc.Dial(addr, opts...)
+	conn, err := grpc.NewClient(addr, opts...)
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot dial '%s'", addr)
 	}

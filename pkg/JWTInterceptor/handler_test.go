@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"crypto/sha512"
 	"fmt"
-	"github.com/golang-jwt/jwt/v5"
-	"github.com/rs/zerolog"
 	"io"
 	"log"
 	"net/http"
@@ -14,12 +12,15 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/rs/zerolog"
 )
 
 func TestMain(m *testing.M) {
 	logger := zerolog.Nop()
 	hello := func() http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) { fmt.Fprintf(w, "hello\n") })
+		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) { _, _ = fmt.Fprintf(w, "hello\n") })
 	}
 
 	mux := http.NewServeMux()
@@ -33,7 +34,7 @@ func TestMain(m *testing.M) {
 			log.Fatalf("server died: %v", err)
 		}
 	}()
-	defer srv.Close()
+	defer func() { _ = srv.Close() }()
 
 	code := m.Run()
 	os.Exit(code)

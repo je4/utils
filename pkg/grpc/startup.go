@@ -2,10 +2,11 @@ package grpc
 
 import (
 	"fmt"
-	"github.com/pkg/errors"
-	"google.golang.org/grpc"
 	"net"
 	"sync"
+
+	"github.com/pkg/errors"
+	"google.golang.org/grpc"
 )
 
 type RegisterService func(srv *grpc.Server)

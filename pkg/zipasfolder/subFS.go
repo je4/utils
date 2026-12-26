@@ -10,7 +10,7 @@ type subFS struct {
 	dir  string
 }
 
-func NewSubFS(fsys FSRW, dir string) *subFS {
+func NewSubFS(fsys FSRW, dir string) FSRW {
 	return &subFS{
 		fsys: fsys,
 		dir:  dir,

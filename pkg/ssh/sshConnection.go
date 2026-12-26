@@ -1,10 +1,11 @@
 package ssh
 
 import (
+	"net/url"
+
 	"github.com/op/go-logging"
 	"github.com/pkg/errors"
 	"golang.org/x/crypto/ssh"
-	"net/url"
 )
 
 type Connection struct {
@@ -51,7 +52,7 @@ func (sc *Connection) Connect() error {
 }
 
 func (sc *Connection) Close() {
-	sc.Client.Close()
+	_ = sc.Client.Close()
 }
 
 /*

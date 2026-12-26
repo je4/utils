@@ -1,10 +1,11 @@
 package StaticKMS
 
 import (
+	"strings"
+
 	"emperror.dev/errors"
 	"github.com/tink-crypto/tink-go/v2/core/registry"
 	"github.com/tink-crypto/tink-go/v2/tink"
-	"strings"
 )
 
 const staticPrefix = "static://"

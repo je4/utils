@@ -2,10 +2,11 @@ package zipasfolder
 
 import (
 	"archive/zip"
-	"github.com/pkg/errors"
-	"golang.org/x/exp/slices"
 	"io/fs"
 	"strings"
+
+	"github.com/pkg/errors"
+	"golang.org/x/exp/slices"
 )
 
 func NewZIPFS(zipReader *zip.Reader, zipFile fs.File) *ZIPFS {

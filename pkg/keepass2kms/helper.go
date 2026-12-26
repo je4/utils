@@ -1,11 +1,12 @@
 package keepass2kms
 
 import (
+	"os"
+	"strings"
+
 	"emperror.dev/errors"
 	keepass "github.com/tobischo/gokeepasslib/v3"
 	keepasswrappers "github.com/tobischo/gokeepasslib/v3/wrappers"
-	"os"
-	"strings"
 )
 
 func getRootGroup(grp *keepass.RootData, name string, create bool) *keepass.Group {
@@ -89,7 +90,7 @@ func LoadKeePassDBFromFile(file, credentials string) (*keepass.Database, error) 
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot open keePass file '%s'", file)
 	}
-	defer fp.Close()
+	defer func() { _ = fp.Close() }()
 	db := keepass.NewDatabase()
 	db.Credentials = keepass.NewPasswordCredentials(credentials)
 	if err := keepass.NewDecoder(fp).Decode(db); err != nil {

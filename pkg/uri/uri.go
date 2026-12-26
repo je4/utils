@@ -1,8 +1,9 @@
 package uri
 
 import (
-	"emperror.dev/errors"
 	"regexp"
+
+	"emperror.dev/errors"
 )
 
 var uriRegexp = regexp.MustCompile(`^(?P<scheme>[a-z]+[a-z0-9+-.]+):(//(?P<authority>((?P<userinfo>[^@]+)@)?(?P<host>[^:/?#]+)(:(?P<port>[0-9]+)))/?)?(?P<path>[^#?]*)?(\?(?P<query>[^#]*))?(#(?P<anchor>.*))?$`)

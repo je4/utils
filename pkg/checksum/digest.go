@@ -38,7 +38,7 @@ func (d DigestAlgorithm) IsValid() bool {
 
 // MarshalText implements encoding.TextMarshaler for DigestAlgorithm.
 func (d DigestAlgorithm) MarshalText() ([]byte, error) {
-	return []byte(string(d)), nil
+	return []byte(d), nil
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler for DigestAlgorithm.
@@ -84,9 +84,13 @@ var (
 	ErrWriterClosed = errors.New("checksum writer is closed")
 
 	// ErrWriterNotClosed indicates that digests were queried before closing the ChecksumWriter.
+	// Intentionally kept.
+	// noinspection GoUnusedGlobalVariable
 	ErrWriterNotClosed = errors.New("checksum writer is not closed yet")
 
 	// ErrChecksumMismatch indicates that a calculated checksum does not match the expected value.
+	// Intentionally kept.
+	// noinspection GoUnusedGlobalVariable
 	ErrChecksumMismatch = errors.New("checksum mismatch")
 )
 

@@ -3,9 +3,10 @@ package main
 import (
 	"flag"
 	"fmt"
-	"github.com/je4/utils/v2/pkg/zipasfolder"
 	"io/fs"
 	"path/filepath"
+
+	"github.com/je4/utils/v2/pkg/zipasfolder"
 )
 
 var basedir = flag.String("basedir", "", "The base directory to use for the zip file. (default: current directory)")

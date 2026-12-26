@@ -3,6 +3,8 @@ package MySQLReprepareStmt
 import (
 	"context"
 	"database/sql"
+	"errors"
+
 	"github.com/go-sql-driver/mysql"
 	"github.com/pkg/errors"
 )
@@ -17,14 +19,15 @@ func IsRePrepareError(err error) bool {
 	if err == nil {
 		return false
 	}
-	if myErr, ok := err.(*mysql.MySQLError); ok {
+	var myErr *mysql.MySQLError
+	if errors.As(err, &myErr) {
 		return myErr.Number == 1615
 	}
 	return false
 }
 
 // Intentionally kept.
-//noinspection GoUnusedExportedFunction
+// noinspection GoUnusedExportedFunction
 func Prepare(db *sql.DB, query string) (*Stmt, error) {
 	s := &Stmt{
 		query: query,
@@ -34,7 +37,7 @@ func Prepare(db *sql.DB, query string) (*Stmt, error) {
 }
 
 // Intentionally kept.
-//noinspection GoUnusedExportedFunction
+// noinspection GoUnusedExportedFunction
 func PrepareContext(ctx context.Context, db *sql.DB, query string) (*Stmt, error) {
 	s := &Stmt{
 		query: query,

@@ -22,45 +22,45 @@ type MimeExt struct {
 	mime2ext map[string][]string
 }
 
-func (me *MimeExt) Add(mime, ext string) {
-	if _, ok := me.mime2ext[mime]; !ok {
-		me.mime2ext[mime] = []string{}
+func (mimeExt *MimeExt) Add(mime, ext string) {
+	if _, ok := mimeExt.mime2ext[mime]; !ok {
+		mimeExt.mime2ext[mime] = []string{}
 	}
-	me.mime2ext[mime] = append(me.mime2ext[mime], ext)
+	mimeExt.mime2ext[mime] = append(mimeExt.mime2ext[mime], ext)
 
-	if _, ok := me.ext2mime[ext]; !ok {
-		me.ext2mime[ext] = []string{}
+	if _, ok := mimeExt.ext2mime[ext]; !ok {
+		mimeExt.ext2mime[ext] = []string{}
 	}
-	me.ext2mime[ext] = append(me.ext2mime[ext], mime)
+	mimeExt.ext2mime[ext] = append(mimeExt.ext2mime[ext], mime)
 }
 
-func (me *MimeExt) GetExt(mime string) []string {
-	exts, ok := me.mime2ext[mime]
+func (mimeExt *MimeExt) GetExt(mime string) []string {
+	exts, ok := mimeExt.mime2ext[mime]
 	if !ok {
 		return []string{"bin"}
 	}
 	return exts
 }
 
-func (me *MimeExt) GetMime(ext string) []string {
-	mimes, ok := me.ext2mime[ext]
+func (mimeExt *MimeExt) GetMime(ext string) []string {
+	mimes, ok := mimeExt.ext2mime[ext]
 	if !ok {
 		return []string{"application/octet-stream"}
 	}
 	return mimes
 }
 
-func (me *MimeExt) SPrintMime2Ext() string {
+func (mimeExt *MimeExt) SPrintMime2Ext() string {
 	var result string
-	for key, vals := range me.mime2ext {
+	for key, vals := range mimeExt.mime2ext {
 		result += fmt.Sprintf("\"%s\": {\"%s\"},\n", key, strings.TrimRight(strings.Join(vals, "\", \""), "\""))
 	}
 	return result
 }
 
-func (me *MimeExt) SPrintExt2Mime() string {
+func (mimeExt *MimeExt) SPrintExt2Mime() string {
 	var result string
-	for key, vals := range me.ext2mime {
+	for key, vals := range mimeExt.ext2mime {
 		result += fmt.Sprintf("\"%s\": {\"%s\"},\n", key, strings.TrimRight(strings.Join(vals, "\", \""), "\""))
 	}
 	return result
@@ -73,16 +73,16 @@ type mimeEntry struct {
 	Extensions   []string `json:"extensions,omitempty"`
 }
 
-func (me *MimeExt) Init() {
-	me.mime2ext = map[string][]string{}
-	me.ext2mime = map[string][]string{}
+func (mimeExt *MimeExt) Init() {
+	mimeExt.mime2ext = map[string][]string{}
+	mimeExt.ext2mime = map[string][]string{}
 	mes := map[string]mimeEntry{}
 	if err := json.Unmarshal(mimetypes, &mes); err != nil {
 		log.Fatalf("cannot unmarshal mimetypes: %v", err)
 	}
 	for mt, data := range mes {
 		for _, ext := range data.Extensions {
-			me.Add(mt, ext)
+			mimeExt.Add(mt, ext)
 		}
 	}
 }

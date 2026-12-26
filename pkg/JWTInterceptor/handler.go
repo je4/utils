@@ -3,16 +3,17 @@ package JWTInterceptor
 import (
 	"bytes"
 	"crypto/subtle"
-	"emperror.dev/errors"
 	"fmt"
-	"github.com/gin-gonic/gin"
-	"github.com/golang-jwt/jwt/v5"
-	"github.com/je4/utils/v2/pkg/zLogger"
 	"hash"
 	"io"
 	"net/http"
 	"strings"
 	"sync"
+
+	"emperror.dev/errors"
+	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/je4/utils/v2/pkg/zLogger"
 )
 
 var allowedContentTypes = []string{
@@ -77,7 +78,7 @@ func jwtInterceptor(r *http.Request, hashLock *sync.Mutex, service, function str
 		if err != nil {
 			return http.StatusInternalServerError, errors.Wrap(err, "JWTInterceptor: cannot read body")
 		}
-		body.Close()
+		_ = body.Close()
 	}
 	if !allowed && len(bs) > 0 {
 		return http.StatusInternalServerError, errors.New(fmt.Sprintf("JWTInterceptor: invalid content-type for body: %s", contentType))
@@ -114,7 +115,9 @@ func jwtInterceptor(r *http.Request, hashLock *sync.Mutex, service, function str
 	}
 
 	// rewind body
-	r.Body.Close()
+	if r.Body != nil {
+		_ = r.Body.Close()
+	}
 	buf := bytes.NewBuffer(bs)
 	r.Body = io.NopCloser(buf)
 	return http.StatusOK, nil
@@ -125,15 +128,15 @@ func jwtInterceptor(r *http.Request, hashLock *sync.Mutex, service, function str
 func JWTInterceptorGIN(service, function string, level JWTInterceptorLevel, jwtKey string, jwtAlg []string, h hash.Hash, adminBearer string, log zLogger.ZLogger) gin.HandlerFunc {
 	var hashLock sync.Mutex
 	function = strings.ToLower(function)
-	return gin.HandlerFunc(func(g *gin.Context) {
+	return func(g *gin.Context) {
 		status, err := jwtInterceptor(g.Request, &hashLock, service, function, level, jwtKey, jwtAlg, h, adminBearer)
 		if err != nil {
 			log.Error().Err(err).Msg("JWTInterceptor: error")
-			g.AbortWithError(status, err)
+			_ = g.AbortWithError(status, err)
 			return
 		}
 		g.Next()
-	})
+	}
 }
 
 func JWTInterceptor(service, function string, level JWTInterceptorLevel, next http.Handler, jwtKey string, jwtAlg []string, h hash.Hash, adminBearer string, log zLogger.ZLogger) http.Handler {

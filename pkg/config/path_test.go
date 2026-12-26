@@ -69,8 +69,7 @@ func TestFullPath(t *testing.T) {
 }
 
 func TestPath_TextMarshaling(t *testing.T) {
-	os.Setenv("TEST_PATH_ENV", "env_dir")
-	defer os.Unsetenv("TEST_PATH_ENV")
+	t.Setenv("TEST_PATH_ENV", "env_dir")
 
 	var p Path
 	err := p.UnmarshalText([]byte("./%%TEST_PATH_ENV%%/sub"))

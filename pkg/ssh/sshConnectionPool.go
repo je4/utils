@@ -2,12 +2,13 @@ package ssh
 
 import (
 	"fmt"
-	"github.com/op/go-logging"
-	"github.com/pkg/errors"
-	"golang.org/x/crypto/ssh"
 	"net/url"
 	"strings"
 	"sync"
+
+	"github.com/op/go-logging"
+	"github.com/pkg/errors"
+	"golang.org/x/crypto/ssh"
 )
 
 type ConnectionPool struct {

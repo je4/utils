@@ -2,14 +2,15 @@ package zipasfolder
 
 import (
 	"archive/zip"
-	"github.com/bluele/gcache"
-	"github.com/pkg/errors"
 	"io"
 	"io/fs"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/bluele/gcache"
+	"github.com/pkg/errors"
 )
 
 func NewFS(baseFS FSRW, cacheSize int) FSRW {
@@ -33,12 +34,12 @@ func NewFS(baseFS FSRW, cacheSize int) FSRW {
 				filesize := stat.Size()
 				readerAt, ok := zipFile.(io.ReaderAt)
 				if !ok {
-					zipFile.Close()
+					_ = zipFile.Close()
 					return nil, errors.Errorf("cannot cast file '%s' to io.ReaderAt", zipFilename)
 				}
 				zipReader, err := zip.NewReader(readerAt, filesize)
 				if err != nil {
-					zipFile.Close()
+					_ = zipFile.Close()
 					return nil, errors.Wrapf(err, "cannot create zip reader for '%s'", zipFilename)
 				}
 				zipFS := NewZIPFS(zipReader, zipFile)
@@ -49,14 +50,14 @@ func NewFS(baseFS FSRW, cacheSize int) FSRW {
 				if !ok {
 					return
 				}
-				zipFS.Close()
+				_ = zipFS.Close()
 			}).
 			PurgeVisitorFunc(func(key, value any) {
 				zipFS, ok := value.(*ZIPFS)
 				if !ok {
 					return
 				}
-				zipFS.Close()
+				_ = zipFS.Close()
 			}).
 			Build(),
 		end: make(chan bool),
@@ -69,7 +70,7 @@ func NewFS(baseFS FSRW, cacheSize int) FSRW {
 				timer.Stop()
 				alive = false
 			case <-timer.C:
-				f.ClearUnlocked()
+				_ = f.ClearUnlocked()
 			}
 		}
 	}()
@@ -125,7 +126,7 @@ func (fsys *FS) ReadFile(name string) ([]byte, error) {
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot open file '%s'", name)
 	}
-	defer fp.Close()
+	defer func() { _ = fp.Close() }()
 	return io.ReadAll(fp)
 }
 
@@ -210,12 +211,12 @@ func (fsys *FS) ClearUnlocked() error {
 	fsys.lock.Lock()
 	defer fsys.lock.Unlock()
 	fss := fsys.zipCache.GetALL(false)
-	for key, fs := range fss {
-		fs, ok := fs.(*ZIPFS)
+	for key, val := range fss {
+		zfs, ok := val.(*ZIPFS)
 		if !ok {
 			continue
 		}
-		if !fs.IsLocked() {
+		if !zfs.IsLocked() {
 			fsys.zipCache.Remove(key)
 		}
 	}

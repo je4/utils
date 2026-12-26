@@ -1,9 +1,10 @@
 package ssh
 
 import (
+	"io"
+
 	"github.com/pkg/errors"
 	"github.com/pkg/sftp"
-	"io"
 )
 
 type SFTPConnection struct {
@@ -43,13 +44,13 @@ func (sc *SFTPConnection) ReadFile(path string, w io.Writer) (int64, error) {
 	if err != nil {
 		return 0, errors.Wrap(err, "unable to create SFTP session")
 	}
-	defer sftpclient.Close()
+	defer func() { _ = sftpclient.Close() }()
 
 	r, err := sftpclient.Open(path)
 	if err != nil {
 		return 0, errors.Wrapf(err, "cannot open remote file %s", path)
 	}
-	defer r.Close()
+	defer func() { _ = r.Close() }()
 
 	written, err := r.WriteTo(w) // io.Copy(w, r)
 	if err != nil {
@@ -63,7 +64,7 @@ func (sc *SFTPConnection) WriteFile(path string, r io.Reader) (int64, error) {
 	if err != nil {
 		return 0, errors.Wrap(err, "unable to create SFTP session")
 	}
-	defer sftpclient.Close()
+	defer func() { _ = sftpclient.Close() }()
 
 	w, err := sftpclient.Create(path)
 	if err != nil {

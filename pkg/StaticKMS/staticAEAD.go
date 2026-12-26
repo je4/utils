@@ -4,9 +4,10 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
+	"io"
+
 	"emperror.dev/errors"
 	"github.com/tink-crypto/tink-go/v2/tink"
-	"io"
 )
 
 type staticAEAD struct {

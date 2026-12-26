@@ -1,8 +1,9 @@
 package prefixCrypt
 
 import (
-	"emperror.dev/errors"
 	"io"
+
+	"emperror.dev/errors"
 )
 
 func NewEncWriter(w io.Writer, encrypt Encrypter) *EncWriter {

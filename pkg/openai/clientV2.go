@@ -3,8 +3,9 @@ package openai
 import (
 	"context"
 	"crypto/sha1"
-	"emperror.dev/errors"
 	"fmt"
+
+	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	oai "github.com/sashabaranov/go-openai"
 )

@@ -1,14 +1,15 @@
 package elastic8
 
 import (
+	"os"
+	"time"
+
 	"emperror.dev/errors"
 	"github.com/cenkalti/backoff/v4"
 	"github.com/elastic/elastic-transport-go/v8/elastictransport"
 	"github.com/elastic/go-elasticsearch/v8"
 	configutil "github.com/je4/utils/v2/pkg/config"
 	"github.com/rs/zerolog"
-	"os"
-	"time"
 )
 
 // Intentionally kept.
@@ -25,7 +26,7 @@ func NewClient(address string, index string, apikey string, logger *zerolog.Logg
 	return NewClient2(index, cfg, logger)
 }
 
-func NewClient2(index string, cfg *Elastic8Config, logger *zerolog.Logger) (*elasticsearch.TypedClient, error) {
+func NewClient2(_ string, cfg *Elastic8Config, _ *zerolog.Logger) (*elasticsearch.TypedClient, error) {
 
 	var err error
 	// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>

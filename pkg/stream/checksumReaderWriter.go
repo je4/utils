@@ -1,9 +1,10 @@
 package stream
 
 import (
-	logger "github.com/op/go-logging"
 	"hash"
 	"io"
+
+	logger "github.com/op/go-logging"
 )
 
 type ChecksumReaderWriter struct {
@@ -24,7 +25,7 @@ func (cr *ChecksumReaderWriter) StartReader(reader io.Reader) io.Reader {
 	pr, pw := io.Pipe()
 	tr := io.TeeReader(reader, pw)
 	go func() {
-		defer pw.Close()
+		defer func() { _ = pw.Close() }()
 		if _, err := io.Copy(cr.mac, pr); err != nil {
 			cr.logger.Errorf("cannot read data: %v", err)
 		}

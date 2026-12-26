@@ -2,9 +2,10 @@ package keepass2kms
 
 import (
 	"encoding/base64"
+	"os"
+
 	"github.com/pkg/errors"
 	"github.com/tobischo/gokeepasslib/v3"
-	"os"
 )
 
 type Keepass2 struct {
@@ -36,7 +37,9 @@ func (k *Keepass2) Open(credentials string) error {
 		}
 		fp = nil
 	} else {
-		defer fp.Close()
+		defer func(fp *os.File) {
+			_ = fp.Close()
+		}(fp)
 		if err := gokeepasslib.NewDecoder(fp).Decode(db); err != nil {
 			return errors.Wrapf(err, "cannot decode keepass2 database %s", k.filename)
 		}
@@ -61,7 +64,7 @@ func (k *Keepass2) Close() error {
 	if err != nil {
 		return errors.Wrapf(err, "cannot create keepass2 database '%s'", k.filename)
 	}
-	defer fp.Close()
+	defer func() { _ = fp.Close() }()
 	if err := gokeepasslib.NewEncoder(fp).Encode(k.db); err != nil {
 		return errors.Wrapf(err, "cannot encode keepass2 database %s", k.filename)
 	}

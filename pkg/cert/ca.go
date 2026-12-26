@@ -8,9 +8,10 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/pem"
-	"github.com/pkg/errors"
 	"math/big"
 	"time"
+
+	"github.com/pkg/errors"
 )
 
 func CreateCA(subject pkix.Name, duration time.Duration) ([]byte, []byte, error) {
@@ -34,10 +35,12 @@ func CreateCA(subject pkix.Name, duration time.Duration) ([]byte, []byte, error)
 		return nil, nil, errors.Wrap(err, "cannot create ca certificate")
 	}
 	caPEM := new(bytes.Buffer)
-	pem.Encode(caPEM, &pem.Block{
+	if err := pem.Encode(caPEM, &pem.Block{
 		Type:  "CERTIFICATE",
 		Bytes: caBytes,
-	})
+	}); err != nil {
+		return nil, nil, errors.Wrap(err, "cannot create ca pem")
+	}
 
 	caPrivKeyPEM := new(bytes.Buffer)
 	pkBytes, err := x509.MarshalECPrivateKey(caPrivKey)

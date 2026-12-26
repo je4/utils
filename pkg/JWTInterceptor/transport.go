@@ -3,18 +3,20 @@ package JWTInterceptor
 import (
 	"bytes"
 	"fmt"
-	"github.com/golang-jwt/jwt/v5"
-	"github.com/pkg/errors"
 	"hash"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"sync"
 	"time"
+
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/pkg/errors"
 )
 
 type JWTInterceptorLevel int
 
+// Intentionally kept.
+// noinspection GoUnusedConst
 const Simple JWTInterceptorLevel = 0
 const Secure JWTInterceptorLevel = 1
 
@@ -77,11 +79,11 @@ func (t *RoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
 	body := req.Body
 	var bodyBytes []byte
 	if body != nil {
-		bodyBytes, err = ioutil.ReadAll(body)
+		bodyBytes, err = io.ReadAll(body)
 		if err != nil {
 			return nil, errors.Wrapf(err, "cannot read request body")
 		}
-		body.Close()
+		_ = body.Close()
 	}
 
 	var ss string

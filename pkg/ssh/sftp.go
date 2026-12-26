@@ -1,16 +1,16 @@
 package ssh
 
 import (
+	"io"
+	"net/url"
+	"os"
+	"time"
+
 	"github.com/je4/utils/v2/pkg/stream"
 	"github.com/op/go-logging"
 	"github.com/pkg/errors"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
-	"io"
-	"io/ioutil"
-	"net/url"
-	"os"
-	"time"
 )
 
 type SFTP struct {
@@ -45,9 +45,9 @@ func NewSFTP(PrivateKey []string, Password, KnownHosts string, concurrency, maxC
 	}
 
 	for _, pk := range PrivateKey {
-		key, err := ioutil.ReadFile(pk)
+		key, err := os.ReadFile(pk)
 		if err != nil {
-			return nil, errors.Wrapf(err, "cannot read private key file %s")
+			return nil, errors.Wrapf(err, "cannot read private key file %s", pk)
 		}
 		// Create the Signer for this private key.
 		s, err := ssh.ParsePrivateKey(key)
@@ -92,12 +92,12 @@ func (s *SFTP) Get(uri *url.URL, w io.Writer) (int64, error) {
 	return written, nil
 }
 
-func (s *SFTP) GetFile(uri *url.URL, user string, target string) (int64, error) {
+func (s *SFTP) GetFile(uri *url.URL, _ string, target string) (int64, error) {
 	f, err := os.Create(target)
 	if err != nil {
 		return 0, errors.Wrapf(err, "cannot create file %s", target)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	return s.Get(uri, f)
 }
 
@@ -106,7 +106,7 @@ func (s *SFTP) PutFile(uri *url.URL, source string) (int64, error) {
 	if err != nil {
 		return 0, errors.Wrapf(err, "cannot open file %s", source)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	return s.Put(uri, f)
 }
 

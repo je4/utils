@@ -2,12 +2,13 @@ package openai
 
 import (
 	"bytes"
-	"emperror.dev/errors"
 	"encoding/json"
+	"io"
+
+	"emperror.dev/errors"
 	"github.com/andybalholm/brotli"
 	"github.com/dgraph-io/badger/v4"
 	oai "github.com/sashabaranov/go-openai"
-	"io"
 )
 
 // Intentionally kept.

@@ -4,12 +4,13 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
-	"emperror.dev/errors"
 	"fmt"
-	"github.com/tink-crypto/tink-go/v2/tink"
-	keepass "github.com/tobischo/gokeepasslib/v3"
 	"io"
 	"strings"
+
+	"emperror.dev/errors"
+	"github.com/tink-crypto/tink-go/v2/tink"
+	keepass "github.com/tobischo/gokeepasslib/v3"
 )
 
 type keepass2AEAD struct {

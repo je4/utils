@@ -2,9 +2,10 @@ package stream
 
 import (
 	"context"
-	"github.com/machinebox/progress"
 	"io"
 	"time"
+
+	"github.com/machinebox/progress"
 )
 
 type callbackFunc func(remaining time.Duration, percent float64, estimated time.Time, complete bool)

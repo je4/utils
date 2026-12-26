@@ -19,8 +19,7 @@ type jsonConfigStruct struct {
 }
 
 func TestDuration_JSON(t *testing.T) {
-	os.Setenv("TEST_DURATION_JSON", "1h45m")
-	defer os.Unsetenv("TEST_DURATION_JSON")
+	t.Setenv("TEST_DURATION_JSON", "1h45m")
 
 	t.Run("Unmarshal simple duration", func(t *testing.T) {
 		jsonData := `{"timeout": "30s"}`
@@ -78,8 +77,7 @@ func TestDuration_JSON(t *testing.T) {
 }
 
 func TestEnvString_JSON(t *testing.T) {
-	os.Setenv("TEST_HOST_JSON", "api.example.com")
-	defer os.Unsetenv("TEST_HOST_JSON")
+	t.Setenv("TEST_HOST_JSON", "api.example.com")
 
 	t.Run("Unmarshal simple string", func(t *testing.T) {
 		jsonData := `{"host": "example.com"}`
@@ -123,8 +121,7 @@ func TestEnvString_JSON(t *testing.T) {
 }
 
 func TestTime_JSON(t *testing.T) {
-	os.Setenv("TEST_TIME_JSON", "2025-06-01T08:00:00Z")
-	defer os.Unsetenv("TEST_TIME_JSON")
+	t.Setenv("TEST_TIME_JSON", "2025-06-01T08:00:00Z")
 
 	t.Run("Unmarshal RFC3339 string", func(t *testing.T) {
 		jsonData := `{"start": "2025-01-15T10:30:00Z"}`
@@ -187,8 +184,7 @@ func TestTime_JSON(t *testing.T) {
 }
 
 func TestPath_JSON(t *testing.T) {
-	os.Setenv("TEST_JSON_DIR", "json_storage")
-	defer os.Unsetenv("TEST_JSON_DIR")
+	t.Setenv("TEST_JSON_DIR", "json_storage")
 
 	t.Run("Unmarshal relative path", func(t *testing.T) {
 		jsonData := `{"dir": "data/app"}`

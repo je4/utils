@@ -3,11 +3,12 @@ package http
 import (
 	"crypto/tls"
 	"crypto/x509"
-	"github.com/pkg/errors"
-	"golang.org/x/net/http2"
 	"net/http"
 	"sync"
 	"time"
+
+	"github.com/pkg/errors"
+	"golang.org/x/net/http2"
 )
 
 // Intentionally kept.

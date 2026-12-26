@@ -3,9 +3,16 @@ package bulk
 import (
 	"bytes"
 	"context"
-	"emperror.dev/errors"
 	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"strings"
+	"sync/atomic"
+	"time"
+
+	"emperror.dev/errors"
 	"github.com/cenkalti/backoff/v3"
 	"github.com/dustin/go-humanize"
 	"github.com/elastic/elastic-transport-go/v8/elastictransport"
@@ -13,12 +20,6 @@ import (
 	"github.com/elastic/go-elasticsearch/v8/esutil"
 	"github.com/rs/zerolog"
 	"go.elastic.co/apm/module/apmelasticsearch"
-	"io"
-	"net/http"
-	"os"
-	"strings"
-	"sync/atomic"
-	"time"
 )
 
 type Indexer8 struct {
@@ -90,7 +91,7 @@ func (idx *Indexer8) Info() (clientVersion string, serverVersion string, err err
 	if err != nil {
 		return "", "", errors.Wrapf(err, "error getting info  response")
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	// Check response status
 	if res.IsError() {
 		return "", "", errors.Errorf("info response has error %s", res.String())
@@ -119,7 +120,7 @@ func (idx *Indexer8) CreateIndex(schema []byte) error {
 	if res.IsError() {
 		return errors.Wrapf(err, "Cannot create index %s - %s", idx.index, res.String())
 	}
-	res.Body.Close()
+	_ = res.Body.Close()
 
 	res, err = idx.es.Indices.Create(idx.index, idx.es.Indices.Create.WithBody(bytes.NewReader(schema)))
 	if err != nil {
@@ -127,10 +128,10 @@ func (idx *Indexer8) CreateIndex(schema []byte) error {
 	}
 	if res.IsError() {
 		errMsg, err := io.ReadAll(res.Body)
-		res.Body.Close()
+		_ = res.Body.Close()
 		return errors.Wrapf(err, "Cannot create index %s - %s // %s", idx.index, res.String(), string(errMsg))
 	}
-	res.Body.Close()
+	_ = res.Body.Close()
 
 	/*
 		buf := bytes.NewBuffer([]byte("{\n  \"index.mapping.total_fields.limit\": 2000\n}"))
@@ -282,7 +283,7 @@ func (idx *Indexer8) Index(id string, doc any) error {
 				} else {
 					idx.log.Error().Msgf("ERROR [%s] '%s' caused by [%s] '%s' in document '%s'", res.Error.Type, res.Error.Reason, res.Error.Cause.Type, res.Error.Cause.Reason, item.DocumentID)
 				}
-				item.Body.Seek(0, io.SeekStart)
+				_, _ = item.Body.Seek(0, io.SeekStart)
 				body, _ := io.ReadAll(item.Body)
 				idx.log.Debug().Msgf("%s", string(body))
 			},

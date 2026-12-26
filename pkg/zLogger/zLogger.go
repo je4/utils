@@ -1,8 +1,9 @@
 package zLogger
 
 import (
-	"github.com/rs/zerolog"
 	"strings"
+
+	"github.com/rs/zerolog"
 )
 
 type ZLogger interface {

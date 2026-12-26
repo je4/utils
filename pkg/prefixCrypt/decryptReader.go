@@ -1,8 +1,9 @@
 package prefixCrypt
 
 import (
-	"emperror.dev/errors"
 	"io"
+
+	"emperror.dev/errors"
 )
 
 func NewDecryptReader(r io.ReadSeeker, decrypt Decrypter) (*DecryptReader, error) {

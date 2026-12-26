@@ -9,17 +9,18 @@ import (
 	"crypto/sha512"
 	"flag"
 	"fmt"
+	"math"
+	"net/url"
+	"os"
+	"regexp"
+	"time"
+
 	"github.com/blend/go-sdk/crypto"
 	"github.com/gosuri/uiprogress"
 	lm "github.com/je4/utils/v2/pkg/logger"
 	"github.com/je4/utils/v2/pkg/ssh"
 	"github.com/je4/utils/v2/pkg/stream"
 	"golang.org/x/crypto/sha3"
-	"math"
-	"net/url"
-	"os"
-	"regexp"
-	"time"
 )
 
 const (
@@ -75,7 +76,7 @@ func main() {
 	targetPath := matches[4]
 
 	logger, lf := lm.CreateLogger("sftp", "", nil, loglevel, logFormat)
-	defer lf.Close()
+	defer func() { _ = lf.Close() }()
 
 	/* ProgressReader Bar */
 	uiprogress.Start()
@@ -111,13 +112,17 @@ func main() {
 			fi.Size(),
 			time.Second,
 			func(remaining time.Duration, percent float64, estimated time.Time, complete bool) {
-				bar.Set(int(math.Round(percent) + 1))
+				_ = bar.Set(int(math.Round(percent) + 1))
 			}),
 		stream.NewChecksumReaderWriter(hashSha512, logger),
 		stream.NewChecksumReaderWriter(hashSha256, logger),
 		stream.NewChecksumReaderWriter(hashSha3_224, logger),
 		stream.NewChecksumReaderWriter(hashSha3_384, logger),
 	)
+	if err != nil {
+		fmt.Printf("cannot create read stream queue: %v\n", err)
+		os.Exit(1)
+	}
 
 	sftp, err := ssh.NewSFTP(
 		[]string{privateKey}, "", "",

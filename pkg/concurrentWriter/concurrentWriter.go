@@ -6,9 +6,10 @@
 package concurrentWriter
 
 import (
-	"emperror.dev/errors"
 	"io"
 	"sync"
+
+	"emperror.dev/errors"
 )
 
 // WriterRunner represents an asynchronous stream processor that reads data from an io.Pipe.

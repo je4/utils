@@ -1,8 +1,9 @@
 package concurrentWriter
 
 import (
-	"emperror.dev/errors"
 	"io"
+
+	"emperror.dev/errors"
 )
 
 // GenericCopyRunner is a standard WriterRunner implementation that streams data from the input reader

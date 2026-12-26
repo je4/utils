@@ -2,8 +2,9 @@ package grpc
 
 import (
 	"fmt"
-	"google.golang.org/grpc/resolver"
 	"sync"
+
+	"google.golang.org/grpc/resolver"
 )
 
 type staticResolver struct {
@@ -13,7 +14,7 @@ type staticResolver struct {
 	name       string
 }
 
-func (r *staticResolver) ResolveNow(options resolver.ResolveNowOptions) {
+func (r *staticResolver) ResolveNow(_ resolver.ResolveNowOptions) {
 	r.Lock()
 	defer r.Unlock()
 	var addrs = []resolver.Address{}
@@ -23,7 +24,7 @@ func (r *staticResolver) ResolveNow(options resolver.ResolveNowOptions) {
 			ServerName: fmt.Sprintf("%s-%d", r.name, i+1),
 		})
 	}
-	r.clientConn.UpdateState(resolver.State{
+	_ = r.clientConn.UpdateState(resolver.State{
 		Addresses: addrs,
 	})
 }

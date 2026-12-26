@@ -89,7 +89,7 @@ func (idx *Indexer7) Info() (clientVersion string, serverVersion string, err err
 	if err != nil {
 		return "", "", errors.Wrapf(err, "error getting info  response")
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	// Check response status
 	if res.IsError() {
 		return "", "", errors.Errorf("info response has error %s", res.String())
@@ -115,12 +115,12 @@ func (idx *Indexer7) CreateIndex(schema []byte) error {
 	if err != nil || res.IsError() {
 		return errors.Wrapf(err, "Cannot delete index %s", idx.index)
 	}
-	res.Body.Close()
+	_ = res.Body.Close()
 	res, err = idx.es.Indices.Create(idx.index, idx.es.Indices.Create.WithBody(bytes.NewReader(schema)))
 	if err != nil {
 		return errors.Wrapf(err, "Cannot create index %s", idx.index)
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.IsError() {
 		return errors.Errorf("Cannot create index %s - %s", idx.index, res.String())
 	}

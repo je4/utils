@@ -35,7 +35,7 @@ func (d *Duration) UnmarshalText(text []byte) error {
 	duration, err := time.ParseDuration(expanded)
 	if err != nil {
 		if nanos, intErr := strconv.ParseInt(expanded, 10, 64); intErr == nil {
-			*d = Duration(time.Duration(nanos))
+			*d = Duration(nanos)
 			return nil
 		}
 		return errors.Wrapf(err, "cannot parse duration %q", expanded)
@@ -58,7 +58,7 @@ func (d Duration) MarshalYAML() (any, error) {
 func (d *Duration) UnmarshalYAML(value *yaml.Node) error {
 	var nanos int64
 	if err := value.Decode(&nanos); err == nil {
-		*d = Duration(time.Duration(nanos))
+		*d = Duration(nanos)
 		return nil
 	}
 	var text string
@@ -79,7 +79,7 @@ func (d *Duration) UnmarshalTOML(a any) error {
 	case string:
 		return d.UnmarshalText([]byte(v))
 	case int64:
-		*d = Duration(time.Duration(v))
+		*d = Duration(v)
 		return nil
 	case int:
 		*d = Duration(time.Duration(v))
@@ -101,7 +101,7 @@ func (d Duration) MarshalJSON() ([]byte, error) {
 func (d *Duration) UnmarshalJSON(data []byte) error {
 	var nanos int64
 	if err := json.Unmarshal(data, &nanos); err == nil {
-		*d = Duration(time.Duration(nanos))
+		*d = Duration(nanos)
 		return nil
 	}
 	var text string

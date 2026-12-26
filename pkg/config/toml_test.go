@@ -19,8 +19,7 @@ type configStruct struct {
 }
 
 func TestDuration_TOML(t *testing.T) {
-	os.Setenv("TEST_DURATION", "2h")
-	defer os.Unsetenv("TEST_DURATION")
+	t.Setenv("TEST_DURATION", "2h")
 
 	t.Run("Unmarshal simple duration", func(t *testing.T) {
 		tomlData := `timeout = "1h30m"`
@@ -71,8 +70,7 @@ func TestDuration_TOML(t *testing.T) {
 }
 
 func TestEnvString_TOML(t *testing.T) {
-	os.Setenv("TEST_HOST", "localhost")
-	defer os.Unsetenv("TEST_HOST")
+	t.Setenv("TEST_HOST", "localhost")
 
 	t.Run("Unmarshal simple string", func(t *testing.T) {
 		tomlData := `host = "google.com"`
@@ -123,8 +121,7 @@ func TestEnvString_TOML(t *testing.T) {
 }
 
 func TestTime_TOML(t *testing.T) {
-	os.Setenv("TEST_TIME", "2024-01-01T12:00:00Z")
-	defer os.Unsetenv("TEST_TIME")
+	t.Setenv("TEST_TIME", "2024-01-01T12:00:00Z")
 
 	t.Run("Unmarshal simple time", func(t *testing.T) {
 		tomlData := `start = "2023-05-15T10:30:00Z"`
@@ -180,8 +177,7 @@ func TestTime_TOML(t *testing.T) {
 }
 
 func TestPath_TOML(t *testing.T) {
-	os.Setenv("TEST_DIR_NAME", "my_data")
-	defer os.Unsetenv("TEST_DIR_NAME")
+	t.Setenv("TEST_DIR_NAME", "my_data")
 
 	t.Run("Unmarshal relative path", func(t *testing.T) {
 		tomlData := `dir = "config/sub"`

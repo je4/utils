@@ -1,9 +1,10 @@
 package logger
 
 import (
-	logging "github.com/op/go-logging"
 	"io"
 	"os"
+
+	"github.com/op/go-logging"
 )
 
 func CreateLogger(module string, logfile string, w io.Writer, loglevel string, logformat string) (*logging.Logger, io.Closer) {

@@ -7,10 +7,11 @@ import (
 	"crypto/rand"
 	"crypto/x509"
 	"crypto/x509/pkix"
-	"emperror.dev/errors"
 	"encoding/pem"
 	"math/big"
 	"time"
+
+	"emperror.dev/errors"
 )
 
 func CreateClient(caPEM, caPrivKeyPEM []byte, certName pkix.Name, duration time.Duration) ([]byte, []byte, error) {
@@ -62,20 +63,24 @@ func CreateClient(caPEM, caPrivKeyPEM []byte, certName pkix.Name, duration time.
 	}
 
 	certPEM := new(bytes.Buffer)
-	pem.Encode(certPEM, &pem.Block{
+	if err := pem.Encode(certPEM, &pem.Block{
 		Type:  "CERTIFICATE",
 		Bytes: certBytes,
-	})
+	}); err != nil {
+		return nil, nil, errors.Wrap(err, "cannot encode client certificate pem")
+	}
 
 	certPrivKeyPEM := new(bytes.Buffer)
 	pkBytes, err := x509.MarshalECPrivateKey(certPrivKey)
 	if err != nil {
 		return nil, nil, err
 	}
-	pem.Encode(certPrivKeyPEM, &pem.Block{
+	if err := pem.Encode(certPrivKeyPEM, &pem.Block{
 		Type:  "EC PRIVATE KEY",
 		Bytes: pkBytes,
-	})
+	}); err != nil {
+		return nil, nil, errors.Wrap(err, "cannot encode client private key pem")
+	}
 
 	return certPEM.Bytes(), certPrivKeyPEM.Bytes(), nil
 }

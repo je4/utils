@@ -7,11 +7,12 @@ import (
 	"crypto/rand"
 	"crypto/x509"
 	"crypto/x509/pkix"
-	"emperror.dev/errors"
 	"encoding/pem"
 	"math/big"
 	"net"
 	"time"
+
+	"emperror.dev/errors"
 )
 
 func CreateServer(caPEM, caPrivKeyPEM []byte, certName pkix.Name, ips []net.IP, dnsNames []string, duration time.Duration) ([]byte, []byte, error) {
@@ -75,20 +76,24 @@ func CreateServer(caPEM, caPrivKeyPEM []byte, certName pkix.Name, ips []net.IP, 
 	}
 
 	certPEM := new(bytes.Buffer)
-	pem.Encode(certPEM, &pem.Block{
+	if err := pem.Encode(certPEM, &pem.Block{
 		Type:  "CERTIFICATE",
 		Bytes: certBytes,
-	})
+	}); err != nil {
+		return nil, nil, errors.Wrap(err, "cannot encode server certificate pem")
+	}
 
 	certPrivKeyPEM := new(bytes.Buffer)
 	pkBytes, err := x509.MarshalECPrivateKey(certPrivKey)
 	if err != nil {
 		return nil, nil, err
 	}
-	pem.Encode(certPrivKeyPEM, &pem.Block{
+	if err := pem.Encode(certPrivKeyPEM, &pem.Block{
 		Type:  "EC PRIVATE KEY",
 		Bytes: pkBytes,
-	})
+	}); err != nil {
+		return nil, nil, errors.Wrap(err, "cannot encode server private key pem")
+	}
 
 	return certPEM.Bytes(), certPrivKeyPEM.Bytes(), nil
 }

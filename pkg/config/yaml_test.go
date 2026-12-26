@@ -19,8 +19,7 @@ type yamlConfigStruct struct {
 }
 
 func TestDuration_YAML(t *testing.T) {
-	os.Setenv("TEST_DURATION_YAML", "2h")
-	defer os.Unsetenv("TEST_DURATION_YAML")
+	t.Setenv("TEST_DURATION_YAML", "2h")
 
 	t.Run("Unmarshal simple duration", func(t *testing.T) {
 		yamlData := `timeout: "1h30m"`
@@ -71,8 +70,7 @@ func TestDuration_YAML(t *testing.T) {
 }
 
 func TestEnvString_YAML(t *testing.T) {
-	os.Setenv("TEST_HOST_YAML", "localhost")
-	defer os.Unsetenv("TEST_HOST_YAML")
+	t.Setenv("TEST_HOST_YAML", "localhost")
 
 	t.Run("Unmarshal simple string", func(t *testing.T) {
 		yamlData := `host: "google.com"`
@@ -123,8 +121,7 @@ func TestEnvString_YAML(t *testing.T) {
 }
 
 func TestTime_YAML(t *testing.T) {
-	os.Setenv("TEST_TIME_YAML", "2024-01-01T12:00:00Z")
-	defer os.Unsetenv("TEST_TIME_YAML")
+	t.Setenv("TEST_TIME_YAML", "2024-01-01T12:00:00Z")
 
 	t.Run("Unmarshal simple time", func(t *testing.T) {
 		yamlData := `start: "2023-05-15T10:30:00Z"`
@@ -180,8 +177,7 @@ func TestTime_YAML(t *testing.T) {
 }
 
 func TestPath_YAML(t *testing.T) {
-	os.Setenv("TEST_YAML_DIR", "logs")
-	defer os.Unsetenv("TEST_YAML_DIR")
+	t.Setenv("TEST_YAML_DIR", "logs")
 
 	t.Run("Unmarshal relative path", func(t *testing.T) {
 		yamlData := `dir: "config/yaml"`

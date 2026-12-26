@@ -3,10 +3,11 @@ package prefixCrypt
 import (
 	"crypto/aes"
 	"crypto/cipher"
+
 	"emperror.dev/errors"
 )
 
-func NewCFBCryptor(key []byte, iv []byte) (*cfbCrypt, error) {
+func NewCFBCryptor(key []byte, iv []byte) (Crypter, error) {
 	block, err := aes.NewCipher(key)
 	if err != nil {
 		return nil, errors.WithStack(err)

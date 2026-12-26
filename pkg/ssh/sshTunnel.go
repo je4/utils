@@ -7,14 +7,15 @@ https://gist.github.com/svett/5d695dcc4cc6ad5dd275
 
 import (
 	"fmt"
+	"io"
+	"net"
+	"net/url"
+	"os"
+	"sync"
+
 	"github.com/op/go-logging"
 	"github.com/pkg/errors"
 	"golang.org/x/crypto/ssh"
-	"io"
-	"io/ioutil"
-	"net"
-	"net/url"
-	"sync"
 )
 
 type Endpoint struct {
@@ -44,9 +45,9 @@ type SSHtunnel struct {
 }
 
 // Intentionally kept.
-//noinspection GoUnusedExportedFunction
+// noinspection GoUnusedExportedFunction
 func NewSSHTunnel(user, privateKey string, serverEndpoint *Endpoint, tunnels map[string]*SourceDestination, log *logging.Logger) (*SSHtunnel, error) {
-	key, err := ioutil.ReadFile(privateKey)
+	key, err := os.ReadFile(privateKey)
 	if err != nil {
 		return nil, errors.Wrapf(err, "Unable to read private key %s", privateKey)
 	}
@@ -91,12 +92,12 @@ func (tunnel *SSHtunnel) String() string {
 }
 
 func (tunnel *SSHtunnel) Close() {
-	tunnel.client.Close()
+	_ = tunnel.client.Close()
 	for key, listener := range tunnel.listener {
 		if q, ok := tunnel.quit[key]; ok {
 			close(q)
 		}
-		listener.Close()
+		_ = listener.Close()
 	}
 	tunnel.wg.Wait()
 }
@@ -107,7 +108,9 @@ func (tunnel *SSHtunnel) Start() error {
 
 	tunnel.log.Infof("dialing ssh: %v", tunnel.String())
 	address, _ := url.Parse(fmt.Sprintf("ssh://%s", tunnel.server.String()))
-	tunnel.pool.GetConnection(address, tunnel.config)
+	if _, err := tunnel.pool.GetConnection(address, tunnel.config); err != nil {
+		tunnel.log.Warningf("cannot get pooled connection to %s: %v", address, err)
+	}
 	tunnel.client, err = ssh.Dial("tcp", tunnel.server.String(), tunnel.config)
 	if err != nil {
 		return errors.Wrapf(err, "server dial error to %v", tunnel.server.String())
@@ -152,8 +155,8 @@ func (tunnel *SSHtunnel) forward(localConn net.Conn, endpoint *Endpoint) {
 	}
 
 	copyConn := func(writer, reader net.Conn) {
-		defer writer.Close()
-		defer reader.Close()
+		defer func() { _ = writer.Close() }()
+		defer func() { _ = reader.Close() }()
 
 		_, err := io.Copy(writer, reader)
 		if err != nil {

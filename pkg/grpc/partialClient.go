@@ -1,9 +1,10 @@
 package grpc
 
 import (
+	"sync"
+
 	"google.golang.org/grpc/resolver"
 	"google.golang.org/grpc/serviceconfig"
-	"sync"
 )
 
 // derived from
@@ -25,7 +26,7 @@ func (pccg *partialClientConnGroup) updateState() {
 		s.Addresses = append(s.Addresses, p.state.Addresses...)
 		p.mtx.Unlock()
 	}
-	pccg.cc.UpdateState(s)
+	_ = pccg.cc.UpdateState(s)
 }
 
 type partialClientConn struct {

@@ -2,16 +2,17 @@ package main
 
 import (
 	"crypto/x509/pkix"
-	"emperror.dev/emperror"
 	"flag"
 	"fmt"
-	"github.com/je4/utils/v2/data/ca"
-	"github.com/je4/utils/v2/pkg/cert"
-	"github.com/pkg/errors"
 	"net"
 	"os"
 	"strings"
 	"time"
+
+	"emperror.dev/emperror"
+	"github.com/je4/utils/v2/data/ca"
+	"github.com/je4/utils/v2/pkg/cert"
+	"github.com/pkg/errors"
 )
 
 var ipsFlag = flag.String("ip", "", "semicolon separated list of ip addresses")

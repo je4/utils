@@ -4,14 +4,15 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha1"
-	"emperror.dev/errors"
 	"encoding/json"
 	"fmt"
+	"io"
+
+	"emperror.dev/errors"
 	"github.com/andybalholm/brotli"
 	"github.com/dgraph-io/badger/v4"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	oai "github.com/sashabaranov/go-openai"
-	"io"
 )
 
 // Intentionally kept.
@@ -49,7 +50,7 @@ type Client struct {
 func (c *Client) CreateEmbedding(input string, model oai.EmbeddingModel) (*oai.Embedding, error) {
 	var key = []byte(fmt.Sprintf("embedding-%x", sha1.Sum([]byte(input+string(model)))))
 	var result *oai.Embedding
-	c.badger.View(func(txn *badger.Txn) error {
+	if err := c.badger.View(func(txn *badger.Txn) error {
 		item, err := txn.Get(key)
 		if err != nil {
 			c.logger.Info().Msgf("cache miss value for key %s", string(key))
@@ -71,7 +72,9 @@ func (c *Client) CreateEmbedding(input string, model oai.EmbeddingModel) (*oai.E
 			return errors.Wrapf(err, "cannot get value from item for key %s", string(key))
 		}
 		return nil
-	})
+	}); err != nil {
+		c.logger.Warn().Err(err).Msgf("cannot read cache for key %s", string(key))
+	}
 
 	if result != nil {
 		return result, nil

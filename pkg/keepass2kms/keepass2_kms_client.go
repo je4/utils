@@ -1,12 +1,13 @@
 package keepass2kms
 
 import (
+	"os"
+	"strings"
+
 	"emperror.dev/errors"
 	"github.com/tink-crypto/tink-go/v2/core/registry"
 	"github.com/tink-crypto/tink-go/v2/tink"
 	keepass "github.com/tobischo/gokeepasslib/v3"
-	"os"
-	"strings"
 )
 
 const keepass2Prefix = "keepass2://"

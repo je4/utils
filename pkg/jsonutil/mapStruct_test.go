@@ -43,7 +43,7 @@ func (s *TestStruct) UnmarshalJSON(data []byte) error {
 }
 
 var int2 int64 = 48
-var str3 string = ""
+var str3 = ""
 var ov1 = JSONBytes("62")
 var test1 = &TestStruct{
 	//	Overflow: Overflow{"ov01": 62, "ov02": "hello"},
